@@ -2161,7 +2161,7 @@ async def qk_group_ids_map(uids):
 # ==== UI HTML (self-contained, no build step) ====
 
 QK_PAGE = r"""<!doctype html>
-<html lang="zh">
+<html lang="__QK_LANG__">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
@@ -2285,6 +2285,11 @@ tr.pe-cleared td{opacity:.45}
    layout rule won and admin-only elements (e.g. the reprice bar) stayed
    visible to non-admins. Reinforce it here, last, with higher specificity. */
 .admin-only, .filters.admin-only, .kpis.admin-only, div.admin-only{display:none !important}
+
+.qk-language{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.qk-language a{color:var(--mut);text-decoration:none;padding:7px 10px}
+.qk-language a[aria-current="page"]{color:#082f49;background:var(--acc);font-weight:600}
+.qk-language a:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 </style>
 </head>
 <body>
@@ -2292,211 +2297,212 @@ tr.pe-cleared td{opacity:.45}
  <h1>Quota Keeper</h1>
  <span class="badge" id="meta"></span>
  <span class="spacer"></span>
- <button id="btnSave" class="admin-only" onclick="saveConfig()">Save config</button>
- <button id="btnRefresh" class="primary admin-only" onclick="refreshPricing(true)">Refresh pricing</button>
+ <nav class="qk-language" aria-label="[[qk:Language:qk]]"><a href="?lang=en" __QK_EN_SELECTED__>English</a><a href="?lang=ru" __QK_RU_SELECTED__>Русский</a></nav>
+ <button id="btnSave" class="admin-only" onclick="saveConfig()">[[qk:Save config:qk]]</button>
+ <button id="btnRefresh" class="primary admin-only" onclick="refreshPricing(true)">[[qk:Refresh pricing:qk]]</button>
 </header>
 <main>
  <div class="fatal" id="fatal" hidden></div>
  <section id="secPersonal" hidden></section>
 
  <section id="secDash" hidden>
-  <h2>Dashboard</h2>
+  <h2>[[qk:Dashboard:qk]]</h2>
   <div class="spans">
-   <button data-span="24h" onclick="setSpan('24h')">24h</button>
-   <button data-span="7d" onclick="setSpan('7d')">7d</button>
-   <button data-span="30d" onclick="setSpan('30d')">30d</button>
-   <button data-span="90d" onclick="setSpan('90d')">90d</button>
-   <button data-span="custom" onclick="setSpan('custom')">custom</button>
+   <button data-span="24h" onclick="setSpan('24h')">[[qk:24h:qk]]</button>
+   <button data-span="7d" onclick="setSpan('7d')">[[qk:7d:qk]]</button>
+   <button data-span="30d" onclick="setSpan('30d')">[[qk:30d:qk]]</button>
+   <button data-span="90d" onclick="setSpan('90d')">[[qk:90d:qk]]</button>
+   <button data-span="custom" onclick="setSpan('custom')">[[qk:custom:qk]]</button>
    <span id="customDates" style="display:none;gap:8px;align-items:center">
     <input type="date" id="spanFrom" onchange="setCustom('from')"/>
-    <span class="muted">to</span>
+    <span class="muted">[[qk:to:qk]]</span>
     <input type="date" id="spanTo" onchange="setCustom('to')"/>
    </span>
   </div>
   <div class="filters">
-   <div class="f"><span>User (name / email / id)</span><input id="fUser" placeholder="all users"/></div>
-   <div class="f"><span>Model</span><select id="fModel"><option value="">all</option></select></div>
-   <button onclick="loadStats()">Apply</button>
+   <div class="f"><span>[[qk:User (name / email / id):qk]]</span><input id="fUser" placeholder="[[qk:all users:qk]]"/></div>
+   <div class="f"><span>[[qk:Model:qk]]</span><select id="fModel"><option value="">[[qk:all:qk]]</option></select></div>
+   <button onclick="loadStats()">[[qk:Apply:qk]]</button>
   </div>
   <div class="kpis" id="kpis"></div>
   <div class="legend" id="trendLegend"></div>
-  <div id="trend"><p class="hint">No data yet for the selected span.</p></div>
+  <div id="trend"><p class="hint">[[qk:No data yet for the selected span.:qk]]</p></div>
  </section>
 
  <section id="secUsers" hidden>
-  <h2>Users ranking</h2>
-  <p class="hint">Span-scope usage; Quota% compares span credits against the period quota × multiplier. Click a row to drill into that user's per-model usage.</p>
+  <h2>[[qk:Users ranking:qk]]</h2>
+  <p class="hint">[[qk:Span-scope usage; Quota% compares span credits against the period quota × multiplier. Click a row to drill into that user's per-model usage.:qk]]</p>
   <div class="filters">
-   <div class="f"><span>Search</span><input id="qUser" oninput="renderUsers()" placeholder="name / email"/></div>
-   <button onclick="exportCsv()">Export CSV</button>
+   <div class="f"><span>[[qk:Search:qk]]</span><input id="qUser" oninput="renderUsers()" placeholder="[[qk:name / email:qk]]"/></div>
+   <button onclick="exportCsv()">[[qk:Export CSV:qk]]</button>
   </div>
   <div class="scroll">
   <table id="uRank">
    <thead><tr>
-    <th>User</th>
-    <th class="num sortable" data-sort="requests" onclick="toggleSort('requests')">Requests</th>
-    <th class="num" title="requests with a web-UI chat_id (vs direct API) -- compare against Open WebUI analytics">WebUI</th>
-    <th class="num sortable" data-sort="tokens" onclick="toggleSort('tokens')">Tokens</th>
-    <th class="num sortable" data-sort="cost_usd" onclick="toggleSort('cost_usd')">Cost $</th>
-    <th class="num sortable" data-sort="credits" onclick="toggleSort('credits')">Credits</th>
-    <th class="num sortable" data-sort="quota" onclick="toggleSort('quota')">Quota%</th>
-    <th>Source</th>
+    <th>[[qk:User:qk]]</th>
+    <th class="num sortable" data-sort="requests" onclick="toggleSort('requests')">[[qk:Requests:qk]]</th>
+    <th class="num" title="[[qk:requests with a web-UI chat_id (vs direct API) -- compare against Open WebUI analytics:qk]]">[[qk:WebUI:qk]]</th>
+    <th class="num sortable" data-sort="tokens" onclick="toggleSort('tokens')">[[qk:Tokens:qk]]</th>
+    <th class="num sortable" data-sort="cost_usd" onclick="toggleSort('cost_usd')">[[qk:Cost $:qk]]</th>
+    <th class="num sortable" data-sort="credits" onclick="toggleSort('credits')">[[qk:Credits:qk]]</th>
+    <th class="num sortable" data-sort="quota" onclick="toggleSort('quota')">[[qk:Quota%:qk]]</th>
+    <th>[[qk:Source:qk]]</th>
    </tr></thead>
    <tbody></tbody>
   </table></div>
  </section>
 
  <section id="secModels" hidden>
-  <h2>Models</h2>
-  <p class="hint">Blended $/M = cost per 1M tokens across all usage. The match button resolves the fuzzy pricing target via /pricing/match (the /stats payload does not carry the matched key per model) and shows it inline. <b>unpriced</b> means some recorded requests had no price at write time — after configuring a price, run reprice to backfill the last N days at the current price and clear the tag.</p>
+  <h2>[[qk:Models:qk]]</h2>
+  <p class="hint">[[qk:Blended $/M = cost per 1M tokens across all usage. The match button resolves the fuzzy pricing target via /pricing/match (the /stats payload does not carry the matched key per model) and shows it inline. <b>unpriced</b> means some recorded requests had no price at write time — after configuring a price, run reprice to backfill the last N days at the current price and clear the tag.:qk]]</p>
   <div class="filters admin-only" id="repriceBar">
-   <div class="f"><span>Backfill days</span><input id="repriceDays" type="number" value="30" min="1" max="3650" style="width:70px"/></div>
-   <button onclick="reprice(null)">Reprice all unpriced</button>
+   <div class="f"><span>[[qk:Backfill days:qk]]</span><input id="repriceDays" type="number" value="30" min="1" max="3650" style="width:70px"/></div>
+   <button onclick="reprice(null)">[[qk:Reprice all unpriced:qk]]</button>
    <span class="hint" id="repriceOut"></span>
   </div>
   <div class="scroll">
   <table id="modelsT">
    <thead><tr>
-    <th>Model</th><th class="num">Requests</th><th class="num">Users</th>
-    <th class="num">Cached</th><th class="num">Cache%</th><th class="num" title="Total input tokens (cached + cache-miss); billing still splits cached/miss/output by price">Input</th><th class="num">Output</th>
-    <th class="num">Cost $</th><th class="num">Blended $/M</th><th class="num">Saved $</th><th>TOU</th>
+    <th>[[qk:Model:qk]]</th><th class="num">[[qk:Requests:qk]]</th><th class="num">[[qk:Users:qk]]</th>
+    <th class="num">[[qk:Cached:qk]]</th><th class="num">[[qk:Cache%:qk]]</th><th class="num" title="[[qk:Total input tokens (cached + cache-miss); billing still splits cached/miss/output by price:qk]]">[[qk:Input:qk]]</th><th class="num">[[qk:Output:qk]]</th>
+    <th class="num">[[qk:Cost $:qk]]</th><th class="num">[[qk:Blended $/M:qk]]</th><th class="num">[[qk:Saved $:qk]]</th><th>[[qk:TOU:qk]]</th>
    </tr></thead>
    <tbody></tbody>
   </table></div>
   <div id="pricePool" style="margin-top:18px">
-   <h3 style="margin:0 0 4px">Available models &amp; prices</h3>
-   <p class="hint">Every model used on this server (the local pool), with its resolved per-1M-token price — use this to pick a model, independent of the time-span stats above. <b>unpriced</b> means no price matched; it meters $0 until the admin configures one.</p>
+   <h3 style="margin:0 0 4px">[[qk:Available models &amp; prices:qk]]</h3>
+   <p class="hint">[[qk:Every model used on this server (the local pool), with its resolved per-1M-token price — use this to pick a model, independent of the time-span stats above. <b>unpriced</b> means no price matched; it meters $0 until the admin configures one.:qk]]</p>
    <div class="scroll">
    <table id="pricePoolT">
     <thead><tr>
-     <th>Model</th><th class="num">Input $/M</th><th class="num">Cached $/M</th>
-     <th class="num">Output $/M</th><th>Match</th><th>Status</th>
+     <th>[[qk:Model:qk]]</th><th class="num">[[qk:Input $/M:qk]]</th><th class="num">[[qk:Cached $/M:qk]]</th>
+     <th class="num">[[qk:Output $/M:qk]]</th><th>[[qk:Match:qk]]</th><th>[[qk:Status:qk]]</th>
     </tr></thead>
-    <tbody><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+    <tbody><tr><td colspan="6" class="empty">[[qk:Loading…:qk]]</td></tr></tbody>
    </table></div>
   </div>
  </section>
 
  <section id="secRecent" hidden>
-  <h2>Recent activity</h2>
-  <p class="hint">Newest first, max 200 rows. Manual refresh only — nothing polls.</p>
-  <button onclick="loadRecent()">Refresh</button>
+  <h2>[[qk:Recent activity:qk]]</h2>
+  <p class="hint">[[qk:Newest first, max 200 rows. Manual refresh only — nothing polls.:qk]]</p>
+  <button onclick="loadRecent()">[[qk:Refresh:qk]]</button>
   <div class="scroll">
   <table id="recentT">
    <thead><tr>
-    <th>Time</th><th>User</th><th>Model</th><th title="webui = sent from the Open WebUI page (chat_id present); api = direct API call">Via</th>
-    <th class="num">Cached</th><th class="num" title="Total input tokens (cached + cache-miss)">Input</th><th class="num">Output</th>
-    <th class="num">Cache%</th><th class="num">Cost $</th><th>Tier</th>
+    <th>[[qk:Time:qk]]</th><th>[[qk:User:qk]]</th><th>[[qk:Model:qk]]</th><th title="[[qk:webui = sent from the Open WebUI page (chat_id present); api = direct API call:qk]]">[[qk:Via:qk]]</th>
+    <th class="num">[[qk:Cached:qk]]</th><th class="num" title="[[qk:Total input tokens (cached + cache-miss):qk]]">[[qk:Input:qk]]</th><th class="num">[[qk:Output:qk]]</th>
+    <th class="num">[[qk:Cache%:qk]]</th><th class="num">[[qk:Cost $:qk]]</th><th>[[qk:Tier:qk]]</th>
    </tr></thead>
-   <tbody><tr><td colspan="10" class="empty">Press Refresh to load.</td></tr></tbody>
+   <tbody><tr><td colspan="10" class="empty">[[qk:Press Refresh to load.:qk]]</td></tr></tbody>
   </table></div>
  </section>
 
  <section id="secGeneral" hidden>
-  <h2>General</h2>
-  <p class="hint">Credits are derived from real cost (USD); 1000 credits = $1 by default. Effective quota = resolved quota (user &gt; max group &gt; default) × time multiplier.</p>
+  <h2>[[qk:General:qk]]</h2>
+  <p class="hint">[[qk:Credits are derived from real cost (USD); 1000 credits = $1 by default. Effective quota = resolved quota (user &gt; max group &gt; default) × time multiplier.:qk]]</p>
   <div class="row c3">
-   <div><label>Credits per USD</label><input id="credits_per_usd" type="number" step="0.01"/></div>
-   <div><label>Quota period</label><select id="quota_period"><option value="daily">daily</option><option value="weekly">weekly</option><option value="monthly">monthly</option></select></div>
-   <div><label>Default quota (credits, empty = unlimited)</label><input id="default_quota_credits" type="number" step="0.01" placeholder="unlimited"/></div>
+   <div><label>[[qk:Credits per USD:qk]]</label><input id="credits_per_usd" type="number" step="0.01"/></div>
+   <div><label>[[qk:Quota period:qk]]</label><select id="quota_period"><option value="daily">[[qk:daily:qk]]</option><option value="weekly">[[qk:weekly:qk]]</option><option value="monthly">[[qk:monthly:qk]]</option></select></div>
+   <div><label>[[qk:Default quota (credits, empty = unlimited):qk]]</label><input id="default_quota_credits" type="number" step="0.01" placeholder="[[qk:unlimited:qk]]"/></div>
   </div>
  </section>
 
  <section id="secSchedule" hidden>
-  <h2>Timezone</h2>
-  <p class="hint">The timezone used for ledger day boundaries (daily/monthly quota periods) and as the fallback for TOU windows (TOU has its own optional timezone below). Defaults to Asia/Shanghai; set to empty to use the server TZ. The old night/weekend quota multipliers were removed in v0.4.0 — use TOU pricing for time-of-day economics.</p>
+  <h2>[[qk:Timezone:qk]]</h2>
+  <p class="hint">[[qk:The timezone used for ledger day boundaries (daily/monthly quota periods) and as the fallback for TOU windows (TOU has its own optional timezone below). Defaults to Asia/Shanghai; set to empty to use the server TZ. The old night/weekend quota multipliers were removed in v0.4.0 — use TOU pricing for time-of-day economics.:qk]]</p>
   <div class="row c3">
-   <div><label>Timezone</label><input id="schedule_timezone" placeholder="Asia/Shanghai"/></div>
+   <div><label>[[qk:Timezone:qk]]</label><input id="schedule_timezone" placeholder="Asia/Shanghai"/></div>
   </div>
  </section>
 
  <section id="secPricing" hidden>
-  <h2>Pricing source</h2>
-  <p class="hint">Supports LiteLLM model_prices_and_context_window.json (per-token converted to per-1M) and models.dev format. <b>Multiple sources</b>: one URL per line (or a JSON list) — they merge in order and the FIRST source wins when the same model id appears in several. Match order: override → exact → date-stripped → path suffix → segment → contains.</p>
+  <h2>[[qk:Pricing source:qk]]</h2>
+  <p class="hint">[[qk:Supports LiteLLM model_prices_and_context_window.json (per-token converted to per-1M) and models.dev format. <b>Multiple sources</b>: one URL per line (or a JSON list) — they merge in order and the FIRST source wins when the same model id appears in several. Match order: override → exact → date-stripped → path suffix → segment → contains.:qk]]</p>
   <div class="row c2">
-   <div><label>Pricing URL(s), one per line</label><textarea id="pricing_url" rows="2"></textarea></div>
-   <div><label>Refresh interval (hours)</label><input id="refresh_hours" type="number" min="0" step="1"/></div>
+   <div><label>[[qk:Pricing URL(s), one per line:qk]]</label><textarea id="pricing_url" rows="2"></textarea></div>
+   <div><label>[[qk:Refresh interval (hours):qk]]</label><input id="refresh_hours" type="number" min="0" step="1"/></div>
   </div>
-  <label>Fallback pricing per 1M tokens when no match (JSON, optional)</label>
+  <label>[[qk:Fallback pricing per 1M tokens when no match (JSON, optional):qk]]</label>
   <input id="default_pricing" placeholder='{"input":1,"cached":0.1,"output":2}'/>
-  <label>Model aliases (upstream alias → real model name, JSON; e.g. {"prx.gemini-flash":"gemini-3.7-flash"} — merges the alias into the real model's stats/pricing. This is a naming map for stats: it does <b>not</b> set prices (use the Pricing editor's direct prices / alias for that). Saving writes the whole map — empty an entry and save to delete it.)</label>
+  <label>[[qk:Model aliases (upstream alias → real model name, JSON; e.g. {"prx.gemini-flash":"gemini-3.7-flash"} — merges the alias into the real model's stats/pricing. This is a naming map for stats: it does <b>not</b> set prices (use the Pricing editor's direct prices / alias for that). Saving writes the whole map — empty an entry and save to delete it.):qk]]</label>
   <textarea id="model_aliases" rows="2" placeholder='{"prx.gemini-flash":"gemini-3.7-flash"}'></textarea>
   <div class="row" style="margin-top:10px">
-   <input id="matchTest" placeholder="Type a model id to test matching, e.g. openai/gpt-4o-mini"/>
-   <button onclick="testMatch()">Test match</button>
+   <input id="matchTest" placeholder="[[qk:Type a model id to test matching, e.g. openai/gpt-4o-mini:qk]]"/>
+   <button onclick="testMatch()">[[qk:Test match:qk]]</button>
   </div>
   <div id="matchResult"></div>
  </section>
 
  <details id="secGroups" hidden>
-  <summary>Group quotas (highest wins)</summary>
-  <p class="hint">A user in several groups gets the max of those group quotas. A user-level quota overrides groups entirely.</p>
+  <summary>[[qk:Group quotas (highest wins):qk]]</summary>
+  <p class="hint">[[qk:A user in several groups gets the max of those group quotas. A user-level quota overrides groups entirely.:qk]]</p>
   <div class="scroll">
-  <table id="groups"><thead><tr><th>Group</th><th style="width:180px">Quota (credits)</th><th class="num">Members</th></tr></thead><tbody></tbody></table>
+  <table id="groups"><thead><tr><th>[[qk:Group:qk]]</th><th style="width:180px">[[qk:Quota (credits):qk]]</th><th class="num">[[qk:Members:qk]]</th></tr></thead><tbody></tbody></table>
   </div>
  </details>
 
  <details id="secUserq" hidden>
-  <summary>User quotas (highest priority)</summary>
-  <p class="hint">Leave empty to inherit from groups / default. Used column is the current stats span.</p>
+  <summary>[[qk:User quotas (highest priority):qk]]</summary>
+  <p class="hint">[[qk:Leave empty to inherit from groups / default. Used column is the current stats span.:qk]]</p>
   <div class="scroll">
-  <table id="userq"><thead><tr><th>User</th><th style="width:180px">Quota (credits)</th><th>Source</th><th class="num">Used (span)</th><th class="num">Quota%</th></tr></thead><tbody></tbody></table>
+  <table id="userq"><thead><tr><th>[[qk:User:qk]]</th><th style="width:180px">[[qk:Quota (credits):qk]]</th><th>[[qk:Source:qk]]</th><th class="num">[[qk:Used (span):qk]]</th><th class="num">[[qk:Quota%:qk]]</th></tr></thead><tbody></tbody></table>
   </div>
  </details>
 
  <details id="secPricingEditor" hidden>
-  <summary>Pricing editor (your models → match &amp; overrides)</summary>
-  <p class="hint">Lists models actually seen in usage (the real upstream model ids) — not the upstream price table, not Open WebUI's model registry (aliases/stale entries nobody calls). Each row shows whether the model currently resolves to a price and how (exact / suffix / segment / contains / override / alias). Two ways to fix a <b>no match</b> row: <b>direct prices</b> (per 1M), or an <b>alias</b> to an existing upstream key with a <b>multiplier</b> (e.g. <code>k3-256k → alias azure_ai/fw-kimi-k3 × 0.5</code>; the alias target must exist in the upstream table — use Test match to check). Overrides are saved into <code>pricing.overrides</code> and survive upstream refreshes.</p>
+  <summary>[[qk:Pricing editor (your models → match &amp; overrides):qk]]</summary>
+  <p class="hint">[[qk:Lists models actually seen in usage (the real upstream model ids) — not the upstream price table, not Open WebUI's model registry (aliases/stale entries nobody calls). Each row shows whether the model currently resolves to a price and how (exact / suffix / segment / contains / override / alias). Two ways to fix a <b>no match</b> row: <b>direct prices</b> (per 1M), or an <b>alias</b> to an existing upstream key with a <b>multiplier</b> (e.g. <code>k3-256k → alias azure_ai/fw-kimi-k3 × 0.5</code>; the alias target must exist in the upstream table — use Test match to check). Overrides are saved into <code>pricing.overrides</code> and survive upstream refreshes.:qk]]</p>
   <div class="pe-tools">
-   <input type="search" id="peSearch" placeholder="search model" oninput="peSearch()"/>
-   <label class="inline"><input type="checkbox" id="peOnlyUnpriced" onchange="peSearch()" style="width:auto"/> only unpriced</label>
-   <button onclick="loadPricingFull()">Refresh</button>
-   <button class="primary" onclick="saveConfig()">Save overrides</button>
+   <input type="search" id="peSearch" placeholder="[[qk:search model:qk]]" oninput="peSearch()"/>
+   <label class="inline"><input type="checkbox" id="peOnlyUnpriced" onchange="peSearch()" style="width:auto"/>[[qk: only unpriced:qk]]</label>
+   <button onclick="loadPricingFull()">[[qk:Refresh:qk]]</button>
+   <button class="primary" onclick="saveConfig()">[[qk:Save overrides:qk]]</button>
    <span class="pageinfo" id="pePage"></span>
   </div>
   <div class="scroll">
   <table id="peRows">
    <thead><tr>
-    <th>Model</th><th>Match</th>
-    <th class="num">input $/1M</th><th class="num">cached $/1M</th><th class="num">cache_write $/1M</th><th class="num">output $/1M</th><th class="num">per_image $/img</th>
-    <th>Alias to key</th><th class="num">× mult</th><th></th>
+    <th>[[qk:Model:qk]]</th><th>[[qk:Match:qk]]</th>
+    <th class="num">[[qk:input $/1M:qk]]</th><th class="num">[[qk:cached $/1M:qk]]</th><th class="num">[[qk:cache_write $/1M:qk]]</th><th class="num">[[qk:output $/1M:qk]]</th><th class="num">[[qk:per_image $/img:qk]]</th>
+    <th>[[qk:Alias to key:qk]]</th><th class="num">[[qk:× mult:qk]]</th><th></th>
    </tr></thead>
    <tbody></tbody>
   </table></div>
  </details>
 
  <details id="secTou" hidden>
-  <summary>TOU editor (time-of-use tiered pricing)</summary>
-  <p class="hint">Windows use JS-style day numbers (0 = Sunday). Holidays force the whole day to the cheapest tier. Providers key on the first path segment of a model id; model overrides key on the exact id.</p>
+  <summary>[[qk:TOU editor (time-of-use tiered pricing):qk]]</summary>
+  <p class="hint">[[qk:Windows use JS-style day numbers (0 = Sunday). Holidays force the whole day to the cheapest tier. Providers key on the first path segment of a model id; model overrides key on the exact id.:qk]]</p>
   <div class="row c3">
-   <div><label>Enabled</label><input type="checkbox" id="touEnabled" style="width:auto"/></div>
-   <div><label>Timezone (empty = schedule TZ)</label><input id="touTz" placeholder="Asia/Shanghai"/></div>
-   <div><label>Default policy</label><select id="touPolicy"><option value="off">off</option><option value="normal">normal</option></select></div>
+   <div><label>[[qk:Enabled:qk]]</label><input type="checkbox" id="touEnabled" style="width:auto"/></div>
+   <div><label>[[qk:Timezone (empty = schedule TZ):qk]]</label><input id="touTz" placeholder="Asia/Shanghai"/></div>
+   <div><label>[[qk:Default policy:qk]]</label><select id="touPolicy"><option value="off">[[qk:off:qk]]</option><option value="normal">[[qk:normal:qk]]</option></select></div>
   </div>
-  <h3>Global tier rates (multipliers of the base price)</h3>
+  <h3>[[qk:Global tier rates (multipliers of the base price):qk]]</h3>
   <div class="row c3">
-   <div><label>Peak rate</label><input id="trate_peak" type="number" step="0.05" min="0"/></div>
-   <div><label>Off-peak rate</label><input id="trate_offpeak" type="number" step="0.05" min="0"/></div>
-   <div><label>Normal rate</label><input id="trate_normal" type="number" step="0.05" min="0"/></div>
+   <div><label>[[qk:Peak rate:qk]]</label><input id="trate_peak" type="number" step="0.05" min="0"/></div>
+   <div><label>[[qk:Off-peak rate:qk]]</label><input id="trate_offpeak" type="number" step="0.05" min="0"/></div>
+   <div><label>[[qk:Normal rate:qk]]</label><input id="trate_normal" type="number" step="0.05" min="0"/></div>
   </div>
   <div class="row c3">
-   <div><label>Peak windows</label><div id="wins_peak"></div><button class="small" onclick="addWin('peak')">+ window</button></div>
-   <div><label>Off-peak windows</label><div id="wins_offpeak"></div><button class="small" onclick="addWin('offpeak')">+ window</button></div>
-   <div><label>Normal windows</label><div id="wins_normal"></div><button class="small" onclick="addWin('normal')">+ window</button></div>
+   <div><label>[[qk:Peak windows:qk]]</label><div id="wins_peak"></div><button class="small" onclick="addWin('peak')">[[qk:+ window:qk]]</button></div>
+   <div><label>[[qk:Off-peak windows:qk]]</label><div id="wins_offpeak"></div><button class="small" onclick="addWin('offpeak')">[[qk:+ window:qk]]</button></div>
+   <div><label>[[qk:Normal windows:qk]]</label><div id="wins_normal"></div><button class="small" onclick="addWin('normal')">[[qk:+ window:qk]]</button></div>
   </div>
-  <h3>Providers (first path segment)</h3>
+  <h3>[[qk:Providers (first path segment):qk]]</h3>
   <div id="provs"></div>
-  <button class="small" onclick="addProv()">+ provider</button>
-  <h3>Model overrides (exact id or * glob, e.g. *deepseek*)</h3>
+  <button class="small" onclick="addProv()">[[qk:+ provider:qk]]</button>
+  <h3>[[qk:Model overrides (exact id or * glob, e.g. *deepseek*):qk]]</h3>
   <div id="toumodels"></div>
-  <button class="small" onclick="addTouModel()">+ model override</button>
-  <h3>Holidays (whole day cheapest tier)</h3>
+  <button class="small" onclick="addTouModel()">[[qk:+ model override:qk]]</button>
+  <h3>[[qk:Holidays (whole day cheapest tier):qk]]</h3>
   <div id="holidays"></div>
-  <button class="small" onclick="addHoliday()">+ holiday</button>
+  <button class="small" onclick="addHoliday()">[[qk:+ holiday:qk]]</button>
   <div class="row" style="margin-top:10px;max-width:520px">
-   <input id="holYear" placeholder="year, e.g. 2026"/>
-   <input id="holCountry" placeholder="country code, e.g. CN"/>
-   <button onclick="fetchHolidays()">Fetch holidays (date.nager.at)</button>
+   <input id="holYear" placeholder="[[qk:year, e.g. 2026:qk]]"/>
+   <input id="holCountry" placeholder="[[qk:country code, e.g. CN:qk]]"/>
+   <button onclick="fetchHolidays()">[[qk:Fetch holidays (date.nager.at):qk]]</button>
   </div>
  </details>
 </main>
@@ -2514,16 +2520,18 @@ const $=id=>document.getElementById(id);
 // boot marker: if the header badge never shows even this, the inline script
 // did not execute at all (browser/extension blocked it) -- no banner can
 // appear either, since the banner itself is rendered by this script
-{const b=document.getElementById('meta');if(b)b.textContent='booting…';}
+{const b=document.getElementById('meta');if(b)b.textContent='[[qk:booting…:qk]]';}
+const LABELS=__QK_LABELS__;
+const label=value=>LABELS[value]||value;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(msg,ms=2200){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),ms)}
 // persistent, unmissable load-failure banner (the 2.2s toast was too easy to
 // miss and a blank page with no visible cause is undebuggable)
 function showFatal(msg){const b=$('fatal');if(!b)return;b.textContent=msg;b.hidden=false}
-window.addEventListener('error',e=>{try{showFatal('JS error: '+(e.message||e.type)+' @line '+(e.lineno||'?'))}catch(_){}});
-window.addEventListener('unhandledrejection',e=>{try{showFatal('Async error: '+((e.reason&&e.reason.message)||e.reason||'unknown'))}catch(_){}});
+window.addEventListener('error',e=>{try{showFatal('[[qk:JS error: :qk]]'+(e.message||e.type)+' @line '+(e.lineno||'?'))}catch(_){}});
+window.addEventListener('unhandledrejection',e=>{try{showFatal('[[qk:Async error: :qk]]'+((e.reason&&e.reason.message)||e.reason||'unknown'))}catch(_){}});
 async function api(path,opts){const r=await fetch('__QK_API_PREFIX__'+path,opts);if(!r.ok){throw new Error(await r.text()||r.status)}return r.json()}
-function fmt(n,d=2){if(n===null||n===undefined||isNaN(n))return '–';return Number(n).toLocaleString(undefined,{maximumFractionDigits:d})}
+function fmt(n,d=2){if(n===null||n===undefined||isNaN(n))return '–';return Number(n).toLocaleString(document.documentElement.lang,{maximumFractionDigits:d})}
 // num: zero-safe number parse — 0 survives, empty/NaN falls back to def
 const num=(id,def)=>{const v=parseFloat($(id).value);return isNaN(v)?def:v};
 
@@ -2558,14 +2566,14 @@ async function init(){
     // non-admins see their OWN stats (server-enforced via /stats) and the
     // admin-only sections stay hidden. /users /groups /pricing are admin-only
     // so non-admins skip them.
-    const get=async p=>{try{return await api(p)}catch(e){toast(p+' failed: '+e.message);return null}};
+    const get=async p=>{try{return await api(p)}catch(e){toast(p+'[[qk: failed: :qk]]'+e.message);return null}};
     // /models is self-service: without ?mine=1 it returns the LOCAL POOL (every
     // model anyone used, with resolved prices) for both roles -- the reference
     // table for picking a model by price.
     [STATE.cfg,STATE.users,STATE.groups,STATE.pricing,STATE.pricePool]=await Promise.all(
       isAdmin?[get('/config'),get('/users'),get('/groups'),get('/pricing'),get('/models')]
              :[get('/config'),Promise.resolve([]),Promise.resolve([]),Promise.resolve({}),get('/models')]);
-    if(!STATE.cfg)throw new Error('config unavailable');
+    if(!STATE.cfg)throw new Error('[[qk:config unavailable:qk]]');
     STATE.users=STATE.users||[];STATE.groups=STATE.groups||[];STATE.pricing=STATE.pricing||{};
     STATE.tou=JSON.parse(JSON.stringify(STATE.cfg.tou||{}));
     const secs=['secDash','secModels','secRecent'];
@@ -2582,11 +2590,11 @@ async function init(){
     renderPricePool();
     await loadStats();
     loadRecent();
-  }catch(e){showFatal('Load failed: '+e.message)}
+  }catch(e){showFatal('[[qk:Load failed: :qk]]'+e.message)}
 }
 function renderMeta(){
   const p=STATE.pricing||{};
-  $('meta').textContent=(p.models?p.models+' models · ':'')+(p.fetched_at_iso?('updated '+new Date(p.fetched_at_iso).toLocaleString()):'no pricing yet');
+  $('meta').textContent=(p.models?p.models+'[[qk: models · :qk]]':'')+(p.fetched_at_iso?('[[qk:updated :qk]]'+new Date(p.fetched_at_iso).toLocaleString()):'[[qk:no pricing yet:qk]]');
 }
 
 // ---------- non-admin view ----------
@@ -2600,8 +2608,8 @@ function renderPersonalHeader(){
   const eff=me.effective_quota;         // resolved quota x time multiplier, in credits
   const used=me.used_credits||0;        // credits already spent this period
   const periodKey=me.quota_period||STATE.cfg.quota_period||'daily';
-  const period={daily:'Daily',weekly:'Weekly',monthly:'Monthly'}[periodKey]||'Daily';
-  const periodNoun={daily:'day',weekly:'week',monthly:'month'}[periodKey]||'day';
+  const period={daily:'[[qk:Daily:qk]]',weekly:'[[qk:Weekly:qk]]',monthly:'[[qk:Monthly:qk]]'}[periodKey]||'[[qk:Daily:qk]]';
+  const periodNoun={daily:'[[qk:day:qk]]',weekly:'[[qk:week:qk]]',monthly:'[[qk:month:qk]]'}[periodKey]||'[[qk:day:qk]]';
   const unlimited=!(eff>0);
   const remain=unlimited?null:Math.max(0,eff-used);
   // fill = fraction of quota REMAINING (1 -> full bar, 0 -> empty)
@@ -2615,26 +2623,26 @@ function renderPersonalHeader(){
   $('secPersonal').innerHTML=`
    <h2>${esc(u.name||u.id)} <span class="small muted">${esc(u.email||'')}</span></h2>
    <div class="kpi" style="width:100%;max-width:none">
-    <div class="lbl">${period} quota — credits remaining</div>
+    <div class="lbl">${period}[[qk: quota — credits remaining:qk]]</div>
     ${unlimited
-      ?'<div class="val">∞</div><div class="small muted">no quota set — unlimited</div>'
-      :`<div class="val">${fmt(remain,0)} <span class="small muted">/ ${fmt(eff,0)} credits</span></div>
+      ?'<div class="val">∞</div><div class="small muted">[[qk:no quota set — unlimited:qk]]</div>'
+      :`<div class="val">${fmt(remain,0)} <span class="small muted">/ ${fmt(eff,0)}[[qk: credits:qk]]</span></div>
          <div class="bar"><i class="${cls}" style="width:${remPct.toFixed(1)}%"></i></div>
-         <div class="small muted">${fmt(remain,0)} left · ${fmt(used,0)} used this ${periodNoun} (${fmt(100-remPct,1)}% spent)</div>`}
+         <div class="small muted">[[qk:${fmt(remain,0)} left · ${fmt(used,0)} used this ${periodNoun} (${fmt(100-remPct,1)}% spent):qk]]</div>`}
    </div>
    <div class="kpis" style="margin-top:12px">
-    <div class="kpi"><div class="lbl">Today</div>
-     <div class="val">${fmt(me.today.credits||0,0)} <span class="small muted" style="font-size:13px">credits</span></div>
-     <div class="small muted" style="margin-bottom:8px">$${fmt(me.today.cost_usd,2)} today</div>
+    <div class="kpi"><div class="lbl">[[qk:Today:qk]]</div>
+     <div class="val">${fmt(me.today.credits||0,0)} <span class="small muted" style="font-size:13px">[[qk:credits:qk]]</span></div>
+     <div class="small muted" style="margin-bottom:8px">$${fmt(me.[[qk:today:qk]].cost_usd,2)} today</div>
      <div style="display:flex;gap:22px;flex-wrap:wrap">
-      ${mini('Requests',fmt(me.today.requests,0))}
-      ${mini('Tokens',fmt(todayTok,0))}
-      ${mini('Cache rate',fmt((me.today.cache_rate||0)*100,2)+'%')}
+      ${mini('[[qk:Requests:qk]]',fmt(me.today.requests,0))}
+      ${mini('[[qk:Tokens:qk]]',fmt(todayTok,0))}
+      ${mini('[[qk:Cache rate:qk]]',fmt((me.today.cache_rate||0)*100,2)+'%')}
      </div></div>
     ${renderTouCard(me.tou||{})}
    </div>`;
   $('secPersonal').hidden=false;
-  $('meta').textContent='self-service view';
+  $('meta').textContent='[[qk:self-service view:qk]]';
 }
 
 // TOU summary card for the personal header: current tier + the full three-tier
@@ -2642,9 +2650,9 @@ function renderPersonalHeader(){
 // numbering matches qk_tou_rate (JS style: 0=Sunday .. 6=Saturday; empty=all).
 function renderTouCard(tou){
   if(!tou||!tou.enabled){
-    return `<div class="kpi"><div class="lbl">TOU pricing</div>
-     <div class="val">off</div>
-     <div class="small muted">time-of-use pricing not enabled</div></div>`;
+    return `<div class="kpi"><div class="lbl">[[qk:TOU pricing:qk]]</div>
+     <div class="val">[[qk:off:qk]]</div>
+     <div class="small muted">[[qk:time-of-use pricing not enabled:qk]]</div></div>`;
   }
   const cur=tou.current_tier||'off';
   const curRate=tou.current_rate!=null?tou.current_rate:1.0;
@@ -2654,23 +2662,23 @@ function renderTouCard(tou){
   // current model is or isn't TOU-priced. "当前模型" is just the model being
   // evaluated, not a claim that TOU applies to it.
   let srcLbl;
-  if(!applies)srcLbl='不匹配任何 TOU 策略';
-  else if(tou.policy_source==='model')srcLbl='模型匹配: '+(tou.matched_pattern||tou.model||'');
-  else if(tou.policy_source&&tou.policy_source.startsWith('provider:'))srcLbl='提供商: '+tou.policy_source.slice(9);
-  else srcLbl='default policy';
-  const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  const dayStr=ds=>{if(!ds||!ds.length||ds.length>=7)return '每天';return ds.map(d=>DOW[d]||d).join('/')};
+  if(!applies)srcLbl='[[qk:No TOU policy matched:qk]]';
+  else if(tou.policy_source==='model')srcLbl='[[qk:Model match: :qk]]'+(tou.matched_pattern||tou.model||'');
+  else if(tou.policy_source&&tou.policy_source.startsWith('provider:'))srcLbl='[[qk:Provider: :qk]]'+tou.policy_source.slice(9);
+  else srcLbl='[[qk:default policy:qk]]';
+  const DOW=__QK_DOW__;
+  const dayStr=ds=>{if(!ds||!ds.length||ds.length>=7)return '[[qk:Every day:qk]]';return ds.map(d=>DOW[d]||d).join('/')};
   const rows=(tou.tiers||[]).map(t=>{
-    const wins=(t.windows||[]).map(w=>`${esc(w.start)}-${esc(w.end)} ${dayStr(w.days)}`).join(', ')||'其余时段';
+    const wins=(t.windows||[]).map(w=>`${esc(w.start)}-${esc(w.end)} ${dayStr(w.days)}`).join(', ')||'[[qk:Other times:qk]]';
     const active=applies&&t.name===cur?';font-weight:600':'';
     const dot=applies&&t.name===cur?'● ':'';
     return `<div class="small" style="display:flex;justify-content:space-between;gap:8px${active}">
-      <span>${dot}${t.name} ×${fmt(t.rate,2)}</span><span class="muted" style="text-align:right">${esc(wins)}</span></div>`;
+      <span>${dot}${esc(label(t.name))} ×${fmt(t.rate,2)}</span><span class="muted" style="text-align:right">${esc(wins)}</span></div>`;
   }).join('');
-  const hol=(tou.holidays||[]).length?`<div class="small muted">节假日按 offpeak/最低档计费 (${(tou.holidays||[]).length} 天)</div>`:'';
-  const headline=applies?`当前 ${esc(cur)} ×${fmt(curRate,2)}`:'当前模型不生效';
-  return `<div class="kpi" style="min-width:300px"><div class="lbl">TOU pricing — ${headline}</div>
-   <div class="small muted" style="margin-bottom:4px">当前模型: ${esc(tou.model||'(无记录)')} · ${esc(srcLbl)}</div>
+  const hol=(tou.holidays||[]).length?`<div class="small muted">[[qk:Holidays use the lowest tier:qk]] (${(tou.holidays||[]).length}[[qk: days):qk]]</div>`:'';
+  const headline=applies?`[[qk:Current :qk]]${esc(cur)} ×${fmt(curRate,2)}`:'[[qk:Not active for this model:qk]]';
+  return `<div class="kpi" style="min-width:300px"><div class="lbl">[[qk:TOU pricing:qk]] — ${headline}</div>
+   <div class="small muted" style="margin-bottom:4px">[[qk:Current model: :qk]]${esc(tou.model||'[[qk:(no record):qk]]')} · ${esc(srcLbl)}</div>
    ${rows}${hol}</div>`;
 }
 
@@ -2686,7 +2694,7 @@ function lockNonAdminUi(){
   if(fu){
     fu.value=u.name||u.email||u.id||'';
     fu.disabled=true;
-    fu.title='non-admin: your own usage only';
+    fu.title='[[qk:non-admin: your own usage only:qk]]';
   }
   // 2) the models-section reprice/backfill bar carries .admin-only so it is
   // display:none by default and only re-shown for admins in init(); belt-and-
@@ -2698,7 +2706,7 @@ function lockNonAdminUi(){
 // ---------- personal page: by-model / recent / prices ----------
 // ---------- SVG helpers ----------
 function sparkSvg(values,w,h,color){
-  if(!values||values.length<2)return '<div class="small muted">no trend</div>';
+  if(!values||values.length<2)return '<div class="small muted">[[qk:no trend:qk]]</div>';
   const max=Math.max(...values),min=Math.min(...values),range=(max-min)||1;
   const pts=values.map((v,i)=>((i/(values.length-1)*w).toFixed(1))+','+((h-3-((v-min)/range)*(h-8)).toFixed(1))).join(' ');
   return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2"/></svg>`;
@@ -2747,7 +2755,7 @@ function setCustom(which){
 }
 async function loadStats(){
   const sp=spanDates();
-  if(!sp){toast('Set both custom dates');return}
+  if(!sp){toast('[[qk:Set both custom dates:qk]]');return}
   // non-admins are pinned to their own usage regardless of the (disabled)
   // fUser input; the server enforces this too, this just keeps the client
   // consistent. Admins read the input freely.
@@ -2762,13 +2770,13 @@ async function loadStats(){
   STATE.drill={}; // drill-down cache is span/filter-scoped: invalidate on reload
   try{
     STATE.stats=await api('/stats?'+qs.toString());
-  }catch(e){toast('Stats load failed: '+e.message);return}
+  }catch(e){toast('[[qk:Stats load failed: :qk]]'+e.message);return}
   if(!STATE.filter.model){STATE.allModels=(STATE.stats.models||[]).map(m=>m.model);fillModelSelect()}
   renderKpis();renderTrend();renderUsers();renderModels();renderUsersQ();
 }
 function fillModelSelect(){
   const sel=$('fModel');
-  sel.innerHTML='<option value="">all</option>'+STATE.allModels.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('');
+  sel.innerHTML='<option value="">[[qk:all:qk]]</option>'+STATE.allModels.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('');
   sel.value=STATE.filter.model||'';
 }
 
@@ -2788,15 +2796,15 @@ function renderKpis(){
   const ch=k.channels||{};
   const ci=(tk.cached||0)+(tk.input||0);
   const cards=[
-    {lbl:'Requests',val:fmt(k.requests||0,0),sp:sparkSvg(reqPer,140,34,'#c98500'),
+    {lbl:'[[qk:Requests:qk]]',val:fmt(k.requests||0,0),sp:sparkSvg(reqPer,140,34,'#c98500'),
      sub:`webui ${fmt(ch.webui||0,0)} · api ${fmt(ch.api||0,0)}`},
-    {lbl:'Tokens',val:fmt(tot||0,0),sp:sparkSvg(tokPer,140,34,'#9085e9')},
-    {lbl:'Cost $',val:'$'+fmt(k.cost_usd||0,2),sp:sparkSvg(costPer,140,34,'#38bdf8')},
-    {lbl:'Credits',val:fmt((k.cost_usd||0)*cpu,0),sp:sparkSvg(costPer.map(v=>v*cpu),140,34,'#34d399')},
-    {lbl:'Cache rate',val:fmt((k.cache_rate||0)*100,2)+'%',
-     sub:`cached ${fmt(tk.cached||0,0)} / in ${fmt(ci,0)}`},
-    {lbl:'Unpriced',val:fmt(k.unpriced_requests||0,0),
-     sub:`of ${fmt(k.requests||0,0)} req`},
+    {lbl:'[[qk:Tokens:qk]]',val:fmt(tot||0,0),sp:sparkSvg(tokPer,140,34,'#9085e9')},
+    {lbl:'[[qk:Cost $:qk]]',val:'$'+fmt(k.cost_usd||0,2),sp:sparkSvg(costPer,140,34,'#38bdf8')},
+    {lbl:'[[qk:Credits:qk]]',val:fmt((k.cost_usd||0)*cpu,0),sp:sparkSvg(costPer.map(v=>v*cpu),140,34,'#34d399')},
+    {lbl:'[[qk:Cache rate:qk]]',val:fmt((k.cache_rate||0)*100,2)+'%',
+     sub:`[[qk:cached ${fmt(tk.cached||0,0)} / in ${fmt(ci,0)}:qk]]`},
+    {lbl:'[[qk:Unpriced:qk]]',val:fmt(k.unpriced_requests||0,0),
+     sub:`[[qk:of ${fmt(k.requests||0,0)} req:qk]]`},
   ];
   $('kpis').innerHTML=cards.map(c=>`<div class="kpi"><div class="lbl">${c.lbl}</div><div class="val">${c.val}</div>${c.sp||''}${c.sub?`<div class="small muted">${c.sub}</div>`:''}</div>`).join('');
 }
@@ -2810,7 +2818,7 @@ function renderTrend(){
   const totals={};
   ser.forEach(b=>{Object.entries(b.cost||{}).forEach(([m,c])=>{totals[m]=(totals[m]||0)+c})});
   const ranked=Object.entries(totals).sort((a,b)=>b[1]-a[1]);
-  if(!ranked.length){box.innerHTML='<p class="hint">No data for the selected span.</p>';$('trendLegend').innerHTML='';return}
+  if(!ranked.length){box.innerHTML='<p class="hint">[[qk:No data for the selected span.:qk]]</p>';$('trendLegend').innerHTML='';return}
   const top=ranked.slice(0,8).map(e=>e[0]);
   const othersCost=ranked.slice(8).reduce((s,e)=>s+e[1],0);
   const names=top.concat(othersCost>0?['Others']:[]);
@@ -2821,7 +2829,7 @@ function renderTrend(){
   ser.forEach(b=>{const s=Object.values(b.cost||{}).reduce((a,c)=>a+c,0);if(s>ymax)ymax=s});
   const yt=v=>pt+ih-(v/ymax*ih);
   const rows=ser.map(b=>{const bm=b.cost||{};return {label:b.bucket,parts:names.map(m=>bm[m]||0)}});
-  let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cost per bucket by model">`;
+  let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="[[qk:Cost per bucket by model:qk]]">`;
   [0,.25,.5,.75,1].forEach(f=>{
     const y=yt(ymax*f);
     g+=`<line x1="${pl}" y1="${y}" x2="${W-pr}" y2="${y}" stroke="rgba(148,163,184,.18)" stroke-width="1"/>`;
@@ -2876,8 +2884,8 @@ function renderUsers(){
      <td class="num">$${fmt(r.cost_usd,2)}</td>
      <td class="num">${fmt((r.cost_usd||0)*cpu,0)}</td>
      <td>${pp===null?'<span class="muted">∞</span>':`<div class="bar"><i class="${cls}" style="width:${Math.min(pp,100).toFixed(1)}%"></i></div><span class="pct">${pp.toFixed(1)}%</span>`}</td>
-     <td><span class="tag src-${r.quota_source||'none'}">${esc(r.quota_source||'none')}</span></td>
-    </tr>`;}).join('')||'<tr><td colspan="8" class="empty">No users in span</td></tr>';
+     <td><span class="tag src-${r.quota_source||'none'}">${esc(label(r.quota_source||'none'))}</span></td>
+    </tr>`;}).join('')||'<tr><td colspan="8" class="empty">[[qk:No users in span:qk]]</td></tr>';
 }
 function renderSortInd(){
   document.querySelectorAll('#uRank th.sortable').forEach(th=>{
@@ -2894,7 +2902,7 @@ async function toggleDrill(tr){
   if(data===undefined){
     const sp=spanDates();
     const dr=document.createElement('tr');dr.className='drill';
-    dr.innerHTML='<td colspan="8" class="empty">loading…</td>';
+    dr.innerHTML='<td colspan="8" class="empty">[[qk:loading…:qk]]</td>';
     tr.after(dr);
     try{
       // 24h: match the main stats (rolling window via hours buckets), not a
@@ -2914,9 +2922,9 @@ async function toggleDrill(tr){
     const tin=(t.cached||0)+(t.input||0);  // total input (cached + cache-miss)
     const cp=tin?((t.cached||0)/tin*100):0;  // cache rate: QK input excludes cached
     return `<tr><td>${esc(m.model)}</td><td class="num">${fmt(m.requests,0)}</td><td class="num">${fmt(t.cached,0)}</td><td class="num">${fmt(cp,2)}%</td><td class="num">${fmt(tin,0)}</td><td class="num">${fmt(t.output,0)}</td><td class="num">$${fmt(m.cost_usd,2)}</td></tr>`;
-  }).join('')||'<tr><td colspan="7" class="empty">No usage in span</td></tr>';
+  }).join('')||'<tr><td colspan="7" class="empty">[[qk:No usage in span:qk]]</td></tr>';
   const dr=document.createElement('tr');dr.className='drill';
-  dr.innerHTML=`<td colspan="8"><table style="max-width:760px"><thead><tr><th>Model</th><th class="num">Requests</th><th class="num">Cached</th><th class="num" title="Cached / (cached + input) of this user's tokens on this model">Cache%</th><th class="num">Input</th><th class="num">Output</th><th class="num">Cost $</th></tr></thead><tbody>${rows}</tbody></table></td>`;
+  dr.innerHTML=`<td colspan="8"><table style="max-width:760px"><thead><tr><th>[[qk:Model:qk]]</th><th class="num">[[qk:Requests:qk]]</th><th class="num">[[qk:Cached:qk]]</th><th class="num" title="[[qk:Cached / (cached + input) of this user's tokens on this model:qk]]">[[qk:Cache%:qk]]</th><th class="num">[[qk:Input:qk]]</th><th class="num">[[qk:Output:qk]]</th><th class="num">[[qk:Cost $:qk]]</th></tr></thead><tbody>${rows}</tbody></table></td>`;
   tr.after(dr);
 }
 function exportCsv(){
@@ -2938,13 +2946,13 @@ function renderModels(){
   const tb=$('modelsT').querySelector('tbody');
   tb.innerHTML=rows.map((m,i)=>{
     const t=m.tokens||{},tou=m.tou||{};
-    const ttags=['peak','offpeak','normal'].filter(n=>(tou[n]||0)>0).map(n=>`<span class="tag t-${n}">${n} ${fmt(tou[n],0)}</span>`).join('');
+    const ttags=['peak','offpeak','normal'].filter(n=>(tou[n]||0)>0).map(n=>`<span class="tag t-${n}">${esc(label(n))} ${fmt(tou[n],0)}</span>`).join('');
     const sv=m.cost_saved_usd||0;
     const ci=(t.cached||0)+(t.input||0),cp=ci?((t.cached||0)/ci*100):0;
     return `<tr>
      <td>${esc(m.model)}
-       ${m.unpriced_requests>0?`<span class="tag unpriced">unpriced</span>${STATE.isAdmin!==false?`<button class="small" onclick="reprice('${esc(m.model)}')">reprice</button>`:''}`:''}
-       ${STATE.isAdmin!==false?`<button class="small" data-mi="${i}" onclick="matchModel(this)">match</button><span class="match-out"></span><button class="small" onclick="renameModel('${esc(m.model)}')">rename</button>`:''}</td>
+       ${m.unpriced_requests>0?`<span class="tag unpriced">[[qk:unpriced:qk]]</span>${STATE.isAdmin!==false?`<button class="small" onclick="reprice('${esc(m.model)}')">[[qk:reprice:qk]]</button>`:''}`:''}
+       ${STATE.isAdmin!==false?`<button class="small" data-mi="${i}" onclick="matchModel(this)">[[qk:match:qk]]</button><span class="match-out"></span><button class="small" onclick="renameModel('${esc(m.model)}')">[[qk:rename:qk]]</button>`:''}</td>
      <td class="num">${fmt(m.requests,0)}</td>
      <td class="num">${fmt(m.users,0)}</td>
      <td class="num">${fmt(t.cached,0)}</td>
@@ -2955,7 +2963,7 @@ function renderModels(){
      <td class="num">${fmt(m.blended_per_m,2)}</td>
      <td class="num">${sv>0?'+':''}$${fmt(sv,2)}</td>
      <td>${ttags}</td>
-    </tr>`;}).join('')||'<tr><td colspan="10" class="empty">No models in span</td></tr>';
+    </tr>`;}).join('')||'<tr><td colspan="10" class="empty">[[qk:No models in span:qk]]</td></tr>';
 }
 // ---------- available-models price reference (local pool) ----------
 // Renders /models (the local pool: every model anyone used, with resolved
@@ -2969,10 +2977,10 @@ function renderPricePool(){
     const p=it.price||{};
     const how=it.how?String(it.how):'';
     const howShort=how.indexOf(':')<0?how:how.slice(0,how.indexOf(':'));
-    const match=it.matched?`<span class="tag matched" title="${esc(how)}">${esc(howShort||'matched')}</span>`
-                          :'<span class="tag">none</span>';
-    const status=it.unpriced_requests>0?'<span class="tag unpriced">unpriced</span>'
-                :(it.matched?'<span class="tag matched">priced</span>':'<span class="tag unpriced">no price</span>');
+    const match=it.matched?`<span class="tag matched" title="${esc(how)}">${esc(label(howShort||'matched'))}</span>`
+                          :'<span class="tag">[[qk:none:qk]]</span>';
+    const status=it.unpriced_requests>0?'<span class="tag unpriced">[[qk:unpriced:qk]]</span>'
+                :(it.matched?'<span class="tag matched">[[qk:priced:qk]]</span>':'<span class="tag unpriced">[[qk:no price:qk]]</span>');
     return `<tr>
      <td>${esc(it.model)}</td>
      <td class="num">${fmtP(p.input)}</td>
@@ -2981,7 +2989,7 @@ function renderPricePool(){
      <td>${match}</td>
      <td>${status}</td>
     </tr>`;}).join('');
-  tb.querySelector('tbody').innerHTML=rows||'<tr><td colspan="6" class="empty">No models recorded yet.</td></tr>';
+  tb.querySelector('tbody').innerHTML=rows||'<tr><td colspan="6" class="empty">[[qk:No models recorded yet.:qk]]</td></tr>';
 }
 
 // The /stats payload does not carry the fuzzy-matched pricing key per model
@@ -2996,45 +3004,45 @@ async function matchModel(btn){
     if(r.matched){
       const i=r.how.indexOf(':');
       const how=i<0?r.how:r.how.slice(0,i),target=i<0?'':r.how.slice(i+1);
-      out.textContent='→ '+target+' via '+how;
-    }else{out.textContent='→ no match'}
-  }catch(e){out.textContent='match error'}
+      out.textContent='→ '+target+'[[qk: via :qk]]'+how;
+    }else{out.textContent='[[qk:→ no match:qk]]'}
+  }catch(e){out.textContent='[[qk:match error:qk]]'}
 }
 
 // ---------- reprice (backfill unpriced ledger days at current price) ----------
 async function reprice(model){
   const days=Math.max(1,parseInt($('repriceDays').value)||30);
   const out=$('repriceOut');
-  const scope=model?('model '+model):('ALL unpriced models');
-  if(!confirm(`Reprice ${scope} for the last ${days} days at the CURRENT price?\n\nThis rewrites ledger cost_usd AND recent-activity entries recorded while the model had no price, and clears the unpriced tag in both. TOU is applied at the current rate (exact when TOU is off).`))return;
-  out.textContent=' repricing…';
+  const scope=model?('[[qk:model :qk]]'+model):('[[qk:ALL unpriced models:qk]]');
+  if(!confirm(`[[qk:Reprice ${scope} for the last ${days} days at the CURRENT price?\n\nThis rewrites ledger cost_usd AND recent-activity entries recorded while the model had no price, and clears the unpriced tag in both. TOU is applied at the current rate (exact when TOU is off).:qk]]`))return;
+  out.textContent='[[qk: repricing…:qk]]';
   try{
     const qs='days='+days+(model?'&model='+encodeURIComponent(model):'');
     const r=await api('/pricing/reprice?'+qs,{method:'POST'});
-    if(r.error){out.textContent=' error: '+r.error;return}
+    if(r.error){out.textContent='[[qk: error: :qk]]'+r.error;return}
     const per=Object.entries(r.models||{}).map(([m,v])=>`${m}: +$${fmt(v.cost_added_usd,4)} (${v.buckets}d)`).join(', ');
-    const rec=r.recent_items_repriced?` · recent: ${r.recent_items_repriced} entries +$${fmt(r.recent_cost_added_usd,4)}`:'';
-    out.textContent=` +$${fmt(r.cost_added_usd,4)} across ${r.buckets_repriced} buckets`+(per?' · '+per:'')+rec;
-    toast('Reprice done: +$'+fmt(r.cost_added_usd,4));
+    const rec=r.recent_items_repriced?`[[qk: · recent: :qk]]${r.recent_items_repriced}[[qk: entries:qk]] +$${fmt(r.recent_cost_added_usd,4)}`:'';
+    out.textContent=` +$${fmt(r.cost_added_usd,4)}[[qk: across ${r.buckets_repriced} buckets:qk]]`+(per?' · '+per:'')+rec;
+    toast('[[qk:Reprice done: +$:qk]]'+fmt(r.cost_added_usd,4));
     await loadStats();  // refresh tables so the unpriced tag disappears
     if(STATE.recent)await loadRecent();  // re-fetch the feed: reprice rewrote recent.json server-side
-  }catch(e){out.textContent=' failed: '+e.message;toast('Reprice failed: '+e.message)}
+  }catch(e){out.textContent='[[qk: failed: :qk]]'+e.message;toast('[[qk:Reprice failed: :qk]]'+e.message)}
 }
 
 // ---------- rename/merge model (repair stale alias / "unknown" rows) ----------
 async function renameModel(src){
-  const dst=(prompt(`Rename/merge ALL stored rows named "${src}" into which model?\n\nEnter the real model name (e.g. gemini-3.7-flash):`,'')||'').trim();
+  const dst=(prompt(`[[qk:Rename/merge ALL stored rows named "${src}" into which model?\n\nEnter the real model name (e.g. gemini-3.7-flash)::qk]]`,'')||'').trim();
   if(!dst||dst===src)return;
-  if(!confirm(`This is a REPAIR tool (not a pricing setting). Merge every ledger bucket and recent-activity entry named "${src}" into "${dst}"?\n\nRequests/tokens/cost are summed into "${dst}" (all history, every user); "${src}" disappears from the tables. If the merged rows were unpriced, you will be asked to reprice "${dst}" next to backfill their cost.`))return;
+  if(!confirm(`[[qk:This is a REPAIR tool (not a pricing setting). Merge every ledger bucket and recent-activity entry named "${src}" into "${dst}"?\n\nRequests/tokens/cost are summed into "${dst}" (all history, every user); "${src}" disappears from the tables. If the merged rows were unpriced, you will be asked to reprice "${dst}" next to backfill their cost.:qk]]`))return;
   try{
     const r=await api('/models/rename?from='+encodeURIComponent(src)+'&to='+encodeURIComponent(dst),{method:'POST'});
-    if(r.error){toast('Rename failed: '+r.error);return}
-    toast(`Renamed ${src} → ${dst}: ${r.buckets_merged} day buckets, ${r.hour_buckets_merged} hour buckets, ${r.recent_renamed} recent entries`);
+    if(r.error){toast('[[qk:Rename failed: :qk]]'+r.error);return}
+    toast(`[[qk:Renamed ${src} → ${dst}: ${r.buckets_merged} day buckets, ${r.hour_buckets_merged} hour buckets, ${r.recent_renamed} recent entries:qk]]`);
     if(r.buckets_merged>0)await reprice(dst);  // backfill any unpriced share at the target's price
     await loadStats();
     if(STATE.recent)await loadRecent();
     STATE.pricePool=await api('/models');renderPricePool();  // the pool reads /models too
-  }catch(e){toast('Rename failed: '+e.message)}
+  }catch(e){toast('[[qk:Rename failed: :qk]]'+e.message)}
 }
 
 // ---------- recent activity (manual refresh only) ----------
@@ -3042,7 +3050,7 @@ async function loadRecent(){
   try{
     STATE.recent=await api('/recent');
     renderRecent();
-  }catch(e){toast('Recent load failed: '+e.message)}
+  }catch(e){toast('[[qk:Recent load failed: :qk]]'+e.message)}
 }
 function renderRecent(){
   const items=(STATE.recent?STATE.recent.items:[]).slice(0,200);
@@ -3054,19 +3062,19 @@ function renderRecent(){
     const dt=new Date((it.ts||0)*1000);
     const p=n=>String(n).padStart(2,'0');
     const time=p(dt.getHours())+':'+p(dt.getMinutes())+':'+p(dt.getSeconds());
-    const tier=(it.tou_tier&&it.tou_tier!=='off')?`<span class="tag t-${esc(it.tou_tier)}">${esc(it.tou_tier)}</span>`:'';
+    const tier=(it.tou_tier&&it.tou_tier!=='off')?`<span class="tag t-${esc(it.tou_tier)}">${esc(label(it.tou_tier))}</span>`:'';
     const chan=it.channel==='webui'?'webui':'api';
     return `<tr>
      <td class="small muted">${time}</td>
      <td>${esc(it.name||it.user_id)}<br/><span class="small muted">${esc(it.email||'')}</span></td>
-     <td>${esc(it.model)}${it.priced===false?' <span class="tag unpriced">unpriced</span>':''}</td>
+     <td>${esc(it.model)}${it.priced===false?' <span class="tag unpriced">[[qk:unpriced:qk]]</span>':''}</td>
      <td><span class="tag ch-${chan}">${chan}</span></td>
      <td class="num">${fmt(t.cached,0)}</td>
      <td class="num">${fmt(ci,0)}</td>
      <td class="num">${fmt(t.output,0)}</td>
      <td class="num">${fmt(cp,2)}%</td>
      <td class="num">$${fmt(it.cost_usd,4)}</td>
-     <td>${tier}</td></tr>`;}).join('')||'<tr><td colspan="10" class="empty">No activity recorded yet — send a chat through the filter first.</td></tr>';
+     <td>${tier}</td></tr>`;}).join('')||'<tr><td colspan="10" class="empty">[[qk:No activity recorded yet — send a chat through the filter first.:qk]]</td></tr>';
 }
 
 // ---------- config sections ----------
@@ -3102,11 +3110,11 @@ function renderGroups(){
     const v=(STATE.cfg.group_quotas||{})[g.id];
     const tr=document.createElement('tr');
     tr.innerHTML=`<td>${esc(g.name)}<br/><span class="small muted">${esc(g.id)}</span></td>
-    <td><input data-gq="${esc(g.id)}" type="number" step="0.01" value="${v??''}" placeholder="inherit"/></td>
+    <td><input data-gq="${esc(g.id)}" type="number" step="0.01" value="${v??''}" placeholder="[[qk:inherit:qk]]"/></td>
     <td class="num">${fmt(g.members?g.members.length:0,0)}</td>`;
     tb.appendChild(tr);
   });
-  if(!STATE.groups.length)tb.innerHTML='<tr><td colspan="3" class="empty">No groups</td></tr>';
+  if(!STATE.groups.length)tb.innerHTML='<tr><td colspan="3" class="empty">[[qk:No groups:qk]]</td></tr>';
 }
 function renderUsersQ(){
   const tb=$('userq').querySelector('tbody');tb.innerHTML='';
@@ -3122,14 +3130,14 @@ function renderUsersQ(){
     const cls=pct===null?'':(pct>=100?'bad':pct>=80?'warn':'');
     const v=(STATE.cfg.user_quotas||{})[u.id];
     const tr=document.createElement('tr');
-    tr.innerHTML=`<td>${esc(u.name||u.id)}<br/><span class="small muted">${esc(u.email||'')} ${u.role==='admin'?'<span class="tag">admin</span>':''}</span></td>
-    <td><input data-uq="${esc(u.id)}" type="number" step="0.01" value="${v??''}" placeholder="inherit"/></td>
-    <td><span class="tag src-${src}">${esc(src)}</span></td>
+    tr.innerHTML=`<td>${esc(u.name||u.id)}<br/><span class="small muted">${esc(u.email||'')} ${u.role==='admin'?'<span class="tag">[[qk:admin:qk]]</span>':''}</span></td>
+    <td><input data-uq="${esc(u.id)}" type="number" step="0.01" value="${v??''}" placeholder="[[qk:inherit:qk]]"/></td>
+    <td><span class="tag src-${src}">${esc(label(src))}</span></td>
     <td class="num">${fmt(used,1)}</td>
     <td>${pct===null?'<span class="muted">∞</span>':`<div class="bar"><i class="${cls}" style="width:${pct.toFixed(1)}%"></i></div><span class="pct">${pct.toFixed(1)}%</span>`}</td>`;
     tb.appendChild(tr);
   });
-  if(!STATE.users.length)tb.innerHTML='<tr><td colspan="5" class="empty">No users</td></tr>';
+  if(!STATE.users.length)tb.innerHTML='<tr><td colspan="5" class="empty">[[qk:No users:qk]]</td></tr>';
 }
 
 // ---------- save ----------
@@ -3138,7 +3146,7 @@ async function saveConfig(){
   document.querySelectorAll('[data-gq]').forEach(i=>{const v=parseFloat(i.value);if(!isNaN(v)&&v>0)gq[i.dataset.gq]=v});
   document.querySelectorAll('[data-uq]').forEach(i=>{const v=parseFloat(i.value);if(!isNaN(v)&&v>0)uq[i.dataset.uq]=v});
   let dp=null;
-  try{dp=$('default_pricing').value.trim()?JSON.parse($('default_pricing').value):null}catch(e){toast('Fallback pricing is not valid JSON');return}
+  try{dp=$('default_pricing').value.trim()?JSON.parse($('default_pricing').value):null}catch(e){toast('[[qk:Fallback pricing is not valid JSON:qk]]');return}
   const body={
     credits_per_usd:num('credits_per_usd',1000),
     quota_period:$('quota_period').value,
@@ -3149,12 +3157,12 @@ async function saveConfig(){
     // only after /pricing?full=1 has loaded once)
     pricing:{url:(()=>{const lines=$('pricing_url').value.split('\n').map(s=>s.trim()).filter(Boolean);return lines.length<=1?(lines[0]||''):lines})(),refresh_hours:num('refresh_hours',24),default_pricing:dp,overrides:STATE.pe.loaded?collectOverrides():((STATE.cfg.pricing||{}).overrides||{})},
     group_quotas:gq,user_quotas:uq,
-    model_aliases:(()=>{const el=$('model_aliases');if(!el)return (STATE.cfg.model_aliases||{});const v=el.value.trim();if(!v)return {};try{const o=JSON.parse(v);if(typeof o!=='object'||Array.isArray(o))throw 0;return o}catch(e){toast('Model aliases is not a JSON object');throw e}})(),
+    model_aliases:(()=>{const el=$('model_aliases');if(!el)return (STATE.cfg.model_aliases||{});const v=el.value.trim();if(!v)return {};try{const o=JSON.parse(v);if(typeof o!=='object'||Array.isArray(o))throw 0;return o}catch(e){toast('[[qk:Model aliases is not a JSON object:qk]]');throw e}})(),
     tou:buildTou(),
   };
   try{
     await api('/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-    toast('Config saved');
+    toast('[[qk:Config saved:qk]]');
     STATE.cfg=await api('/config');
     STATE.tou=JSON.parse(JSON.stringify(STATE.cfg.tou||{}));
     renderConfig();renderGroups();renderUsersQ();renderTou();
@@ -3167,12 +3175,12 @@ async function saveConfig(){
       rebuildPeOrig();renderPricingRows()
     }
     loadStats();
-  }catch(e){toast('Save failed: '+e.message)}
+  }catch(e){toast('[[qk:Save failed: :qk]]'+e.message)}
 }
 async function refreshPricing(force){
   try{
     const r=await api('/pricing/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({force:!!force})});
-    toast('Pricing '+r.status+' · '+r.models+' models');
+    toast('[[qk:Pricing :qk]]'+r.status+' · '+r.models+'[[qk: models:qk]]');
     STATE.pricing=await api('/pricing');
     renderMeta();
     if(STATE.pe.loaded){
@@ -3181,16 +3189,16 @@ async function refreshPricing(force){
       STATE.pe.data=await api('/models');
       rebuildPeOrig();renderPricingRows()
     }
-  }catch(e){toast('Refresh failed: '+e.message)}
+  }catch(e){toast('[[qk:Refresh failed: :qk]]'+e.message)}
 }
 async function testMatch(){
   const m=$('matchTest').value.trim();if(!m)return;
   try{
     const r=await api('/pricing/match?model='+encodeURIComponent(m));
     $('matchResult').innerHTML=r.matched
-     ?`✅ matched via <b>${esc(r.how)}</b> → input $${r.price.input}/1M · cached $${r.price.cached??'–'} · cache_write $${r.price.cache_write??'–'} · output $${r.price.output}/1M${r.price.per_image!=null?` · per_image $${r.price.per_image}/img`:''}`
-     :`❌ no match (fallback pricing applies if configured)`;
-  }catch(e){$('matchResult').textContent='match error: '+e.message}
+     ?`✅ [[qk:matched via:qk]] <b>${esc(r.how)}</b>[[qk: → input :qk]]$${r.price.input}/1M[[qk: · cached :qk]]$${r.price.cached??'–'}[[qk: · cache_write :qk]]$${r.price.cache_write??'–'}[[qk: · output :qk]]$${r.price.output}/1M${r.price.per_image!=null?`[[qk: · per_image :qk]]$${r.price.per_image}/img`:''}`
+     :`❌ [[qk:no match (fallback pricing applies if configured):qk]]`;
+  }catch(e){$('matchResult').textContent='[[qk:match error: :qk]]'+e.message}
 }
 
 // ---------- pricing editor ----------
@@ -3201,8 +3209,8 @@ async function loadPricingFull(){
     STATE.pe.loaded=true;
     rebuildPeOrig();
     renderPricingRows();
-    if(STATE.pe.data&&!STATE.pe.data.pricing_fetched)toast('Upstream pricing table not fetched yet - matches may be empty');
-  }catch(e){toast('Models load failed: '+e.message)}
+    if(STATE.pe.data&&!STATE.pe.data.pricing_fetched)toast('[[qk:Upstream pricing table not fetched yet - matches may be empty:qk]]');
+  }catch(e){toast('[[qk:Models load failed: :qk]]'+e.message)}
 }
 // STATE.pe.orig[model] = {manual, cleared, cur:{prices, alias, mult},
 //   base:{prices, alias, mult}, how, price, used, available, requests,
@@ -3266,22 +3274,22 @@ function peRowHtml(k,o){
     if(m==='override')return 'override';
     return t?m+': '+t:m;
   };
-  const howTxt=o.cleared?'<span class="muted">cleared</span>'
+  const howTxt=o.cleared?'<span class="muted">[[qk:cleared:qk]]</span>'
     :eff&&eff.alias?('alias → '+esc(eff.alias)+(eff.mult!==''&&eff.mult!==null?' ×'+esc(eff.mult):''))
-    :(o.how?esc(howFmt(o.how)):'<span class="tag unpriced">no match</span>');
+    :(o.how?esc(howFmt(o.how)):'<span class="tag unpriced">[[qk:no match:qk]]</span>');
   const numVal=f=>{const v=(showPrice||{})[f];return (v===null||v===undefined)?'':v};
   const dis=o.cleared?'disabled':'';
   const adis=o.cleared?'disabled':'';
   return `<tr data-mrow="${esc(k)}"${o.cleared?' class="pe-cleared"':''}>
    <td>${esc(k)}
-     ${o.manual?'<span class="tag manual">manual</span>':''}
-     ${(o.price||o.manual)?'<span class="tag matched">matched ✓</span>':'<span class="tag unpriced">no match</span>'}
+     ${o.manual?'<span class="tag manual">[[qk:manual:qk]]</span>':''}
+     ${(o.price||o.manual)?'<span class="tag matched">[[qk:matched ✓:qk]]</span>':'<span class="tag unpriced">[[qk:no match:qk]]</span>'}
      <br/><span class="small muted">used · ${fmt(o.requests,0)} reqs</span></td>
    <td class="small">${howTxt}</td>
    ${['input','cached','cache_write','output','per_image'].map(f=>`<td><input class="pe-num" type="number" step="0.01" min="0" data-pk="${esc(k)}" data-f="${f}" value="${esc(numVal(f))}" ${dis} oninput="peEdit(this)"/></td>`).join('')}
-   <td><input class="pe-alias" type="text" placeholder="alias key; empty + save = delete" data-pk="${esc(k)}" data-f="alias" value="${esc(cur.alias||'')}" ${adis} oninput="peEdit(this)"/></td>
+   <td><input class="pe-alias" type="text" placeholder="[[qk:alias key; empty + save = delete:qk]]" data-pk="${esc(k)}" data-f="alias" value="${esc(cur.alias||'')}" ${adis} oninput="peEdit(this)"/></td>
    <td><input class="pe-mult" type="number" step="0.05" min="0" placeholder="1" data-pk="${esc(k)}" data-f="mult" value="${esc(cur.mult===''||cur.mult===null?'':cur.mult)}" ${adis} oninput="peEdit(this)"/></td>
-   <td>${o.manual&&!o.cleared?`<button class="small" onclick="peClear('${esc(k)}')">clear</button>`:''}${o.cleared?`<button class="small" onclick="peUndo('${esc(k)}')">undo</button>`:''}</td>
+   <td>${o.manual&&!o.cleared?`<button class="small" onclick="peClear('${esc(k)}')">[[qk:clear:qk]]</button>`:''}${o.cleared?`<button class="small" onclick="peUndo('${esc(k)}')">[[qk:undo:qk]]</button>`:''}</td>
   </tr>`;
 }
 function renderPricingRows(){
@@ -3300,8 +3308,8 @@ function renderPricingRows(){
     return a.toLowerCase()<b.toLowerCase()?-1:1;
   });
   const tb=$('peRows').querySelector('tbody');
-  tb.innerHTML=keys.map(k=>peRowHtml(k,STATE.pe.orig[k])).join('')||'<tr><td colspan="9" class="empty">No models match the filter.</td></tr>';
-  $('pePage').textContent=keys.length+' models';
+  tb.innerHTML=keys.map(k=>peRowHtml(k,STATE.pe.orig[k])).join('')||'<tr><td colspan="9" class="empty">[[qk:No models match the filter.:qk]]</td></tr>';
+  $('pePage').textContent=keys.length+'[[qk: models:qk]]';
 }
 function peSearch(){STATE.pe.search=$('peSearch').value.trim().toLowerCase();renderPricingRows()}
 function peEdit(inp){
@@ -3403,14 +3411,14 @@ function renderTou(){
   ['peak','offpeak','normal'].forEach(n=>renderWins(n));
   renderProvs();renderTouModels();renderHolidays();
 }
-const DLAB=['Mo','Tu','We','Th','Fr','Sa','Su'];
+const DLAB=__QK_DLAB__;
 const DVAL=[1,2,3,4,5,6,0]; // JS weekday: 0=Sunday
 function winHtml(n,w){
   return `<div class="win" data-tier="${esc(n)}">
    ${DVAL.map((d,i)=>`<button type="button" class="chip${(w.days||[]).includes(d)?' on':''}" data-d="${d}" onclick="chip(this)">${DLAB[i]}</button>`).join('')}
    <input type="time" data-start value="${esc(w.start||'09:00')}"/>
    <input type="time" data-end value="${esc(w.end||'18:00')}"/>
-   <button class="small" onclick="delWin(this)">remove</button>
+   <button class="small" onclick="delWin(this)">[[qk:remove:qk]]</button>
   </div>`;
 }
 function renderWins(n){
@@ -3424,10 +3432,10 @@ function delWin(b){b.closest('.win').remove()}
 function provRowHtml(kind,name,p){
   const nk=kind==='provider'?'pname':'mname',ek=kind==='provider'?'pen':'men',rk=kind==='provider'?'prate':'mrate';
   return `<div class="prow" data-kind="${kind}">
-   <input type="text" data-${nk} value="${esc(name)}" placeholder="${kind==='provider'?'provider name':'exact model id'}"/>
-   <label class="inline"><input type="checkbox" data-${ek} ${p.enabled?'checked':''}/> enabled</label>
-   ${['peak','offpeak','normal'].map(n=>`<input type="number" step="0.05" min="0" placeholder="${n}" data-${rk}="${n}" value="${esc((p.tiers&&p.tiers[n])?p.tiers[n].rate:'')}"/>`).join('')}
-   <button class="small" onclick="this.closest('.prow').remove()">remove</button>
+   <input type="text" data-${nk} value="${esc(name)}" placeholder="${kind==='provider'?'[[qk:provider name:qk]]':'[[qk:exact model id:qk]]'}"/>
+   <label class="inline"><input type="checkbox" data-${ek} ${p.enabled?'checked':''}/>[[qk: enabled:qk]]</label>
+   ${['peak','offpeak','normal'].map(n=>`<input type="number" step="0.05" min="0" placeholder="${esc(label(n))}" data-${rk}="${n}" value="${esc((p.tiers&&p.tiers[n])?p.tiers[n].rate:'')}"/>`).join('')}
+   <button class="small" onclick="this.closest('.prow').remove()">[[qk:remove:qk]]</button>
   </div>`;
 }
 function renderProvs(){
@@ -3443,17 +3451,17 @@ function addTouModel(){$('toumodels').insertAdjacentHTML('beforeend',provRowHtml
 function renderHolidays(){
   const box=$('holidays');box.innerHTML='';
   (STATE.tou.holidays||[]).forEach(h=>{
-    box.insertAdjacentHTML('beforeend',`<div class="win"><input type="date" data-holiday value="${esc(h)}"/><button class="small" onclick="this.closest('.win').remove()">remove</button></div>`);
+    box.insertAdjacentHTML('beforeend',`<div class="win"><input type="date" data-holiday value="${esc(h)}"/><button class="small" onclick="this.closest('.win').remove()">[[qk:remove:qk]]</button></div>`);
   });
-  if(!(STATE.tou.holidays||[]).length)box.innerHTML='<p class="hint">No holidays configured.</p>';
+  if(!(STATE.tou.holidays||[]).length)box.innerHTML='<p class="hint">[[qk:No holidays configured.:qk]]</p>';
 }
 function addHoliday(){
-  $('holidays').insertAdjacentHTML('beforeend',`<div class="win"><input type="date" data-holiday/><button class="small" onclick="this.closest('.win').remove()">remove</button></div>`);
+  $('holidays').insertAdjacentHTML('beforeend',`<div class="win"><input type="date" data-holiday/><button class="small" onclick="this.closest('.win').remove()">[[qk:remove:qk]]</button></div>`);
 }
 async function fetchHolidays(){
   const y=$('holYear').value.trim(),cc=$('holCountry').value.trim().toUpperCase();
   const DRE=/^\d{4}-\d{2}-\d{2}$/;
-  if(!/^\d{4}$/.test(y)||!cc){toast('Enter a year and a country code');return}
+  if(!/^\d{4}$/.test(y)||!cc){toast('[[qk:Enter a year and a country code:qk]]');return}
   try{
     const r=await fetch('https://date.nager.at/api/v3/PublicHolidays/'+y+'/'+cc);
     if(!r.ok)throw new Error('HTTP '+r.status);
@@ -3467,8 +3475,8 @@ async function fetchHolidays(){
     hols.sort();
     STATE.tou.holidays=hols;
     renderHolidays();
-    toast(added?('Added '+added+' holidays'):'No new holidays in the list');
-  }catch(e){toast('Holiday fetch failed: '+e.message)}
+    toast(added?('[[qk:Added :qk]]'+added+'[[qk: holidays:qk]]'):'[[qk:No new holidays in the list:qk]]');
+  }catch(e){toast('[[qk:Holiday fetch failed: :qk]]'+e.message)}
 }
 function buildTou(){
   const t=JSON.parse(JSON.stringify(STATE.tou));
@@ -3524,8 +3532,653 @@ init();
 """
 
 
-def qk_build_page(api_prefix: str) -> str:
-    return QK_PAGE.replace("__QK_API_PREFIX__", api_prefix)
+
+# ==== UI localization (static trusted template strings only) ====
+QK_RU = {'Save config': 'Сохранить настройки',
+ 'Refresh pricing': 'Обновить тарифы',
+ 'Dashboard': 'Панель статистики',
+ '24h': '24 ч',
+ '7d': '7 дн.',
+ '30d': '30 дн.',
+ '90d': '90 дн.',
+ 'custom': 'Период',
+ 'to': 'по',
+ 'User (name / email / id)': 'Пользователь (имя / почта / ID)',
+ 'all users': 'Все пользователи',
+ 'Model': 'Модель',
+ 'all': 'Все',
+ 'Apply': 'Применить',
+ 'No data yet for the selected span.': 'За выбранный период пока нет данных.',
+ 'Users ranking': 'Статистика по пользователям',
+ 'Search': 'Поиск',
+ 'name / email': 'Имя / почта',
+ 'Export CSV': 'Экспорт CSV',
+ 'User': 'Пользователь',
+ 'Requests': 'Запросы',
+ 'WebUI': 'WebUI',
+ 'Tokens': 'Токены',
+ 'Cost $': 'Стоимость, $',
+ 'Credits': 'Кредиты',
+ 'Quota%': 'Квота, %',
+ 'Source': 'Источник',
+ 'Models': 'Модели',
+ 'Backfill days': 'Дней для пересчёта',
+ 'Reprice all unpriced': 'Пересчитать записи без тарифа',
+ 'Users': 'Пользователи',
+ 'Cached': 'Кэш',
+ 'Cache%': 'Кэш, %',
+ 'Input': 'Вход',
+ 'Output': 'Выход',
+ 'Blended $/M': 'Средняя цена, $/млн',
+ 'Saved $': 'Экономия, $',
+ 'TOU': 'Тариф по времени',
+ 'Available models &amp; prices': 'Доступные модели и тарифы',
+ 'Input $/M': 'Вход, $/млн',
+ 'Cached $/M': 'Кэш, $/млн',
+ 'Output $/M': 'Выход, $/млн',
+ 'Match': 'Совпадение',
+ 'Status': 'Статус',
+ 'Loading…': 'Загрузка…',
+ 'Recent activity': 'Последняя активность',
+ 'Refresh': 'Обновить',
+ 'Time': 'Время',
+ 'Via': 'Канал',
+ 'Tier': 'Тариф',
+ 'Press Refresh to load.': 'Нажмите «Обновить» для загрузки.',
+ 'General': 'Основные настройки',
+ 'Credits per USD': 'Кредитов за 1 USD',
+ 'Quota period': 'Период квоты',
+ 'daily': 'День',
+ 'weekly': 'Неделя',
+ 'monthly': 'Месяц',
+ 'Default quota (credits, empty = unlimited)': 'Квота по умолчанию (кредиты; пусто — без лимита)',
+ 'unlimited': 'Без лимита',
+ 'Timezone': 'Часовой пояс',
+ 'Pricing source': 'Источник тарифов',
+ 'Pricing URL(s), one per line': 'URL тарифов, по одному на строку',
+ 'Refresh interval (hours)': 'Интервал обновления (часы)',
+ 'Fallback pricing per 1M tokens when no match (JSON, optional)': 'Резервные тарифы за 1 млн токенов при '
+                                                                  'отсутствии совпадения (JSON, '
+                                                                  'необязательно)',
+ 'Test match': 'Проверить совпадение',
+ 'Group quotas (highest wins)': 'Групповые квоты (действует наибольшая)',
+ 'Group': 'Группа',
+ 'Quota (credits)': 'Квота (кредиты)',
+ 'Members': 'Участники',
+ 'User quotas (highest priority)': 'Индивидуальные квоты (высший приоритет)',
+ 'Used (span)': 'Использовано за период',
+ 'Pricing editor (your models → match &amp; overrides)': 'Редактор тарифов (совпадения и переопределения)',
+ 'Save overrides': 'Сохранить переопределения',
+ 'input $/1M': 'Вход, $/млн',
+ 'cached $/1M': 'Кэш, $/млн',
+ 'cache_write $/1M': 'Запись в кэш, $/млн',
+ 'output $/1M': 'Выход, $/млн',
+ 'per_image $/img': 'За изображение, $',
+ 'Alias to key': 'Алиас тарифа',
+ '× mult': '× коэфф.',
+ 'TOU editor (time-of-use tiered pricing)': 'Тарифы по времени',
+ 'Enabled': 'Включено',
+ 'Timezone (empty = schedule TZ)': 'Часовой пояс (пусто — общий)',
+ 'Default policy': 'Политика по умолчанию',
+ 'off': 'Выключено',
+ 'normal': 'Обычный',
+ 'Global tier rates (multipliers of the base price)': 'Общие коэффициенты тарифов',
+ 'Peak rate': 'Пиковый тариф',
+ 'Off-peak rate': 'Льготный тариф',
+ 'Normal rate': 'Обычный тариф',
+ 'Peak windows': 'Пиковые интервалы',
+ 'Off-peak windows': 'Льготные интервалы',
+ 'Normal windows': 'Обычные интервалы',
+ '+ window': '+ Интервал',
+ 'Providers (first path segment)': 'Провайдеры (первый сегмент ID)',
+ '+ provider': '+ Провайдер',
+ 'Model overrides (exact id or * glob, e.g. *deepseek*)': 'Переопределения моделей (точный ID или шаблон *, '
+                                                          'например *deepseek*)',
+ '+ model override': '+ Переопределение модели',
+ 'Holidays (whole day cheapest tier)': 'Праздники (льготный тариф весь день)',
+ '+ holiday': '+ Праздник',
+ 'Fetch holidays (date.nager.at)': 'Загрузить праздники (date.nager.at)',
+ 'search model': 'Поиск модели',
+ 'year, e.g. 2026': 'Год, например 2026',
+ 'country code, e.g. CN': 'Код страны, например RU',
+ 'Type a model id to test matching, e.g. openai/gpt-4o-mini': 'ID модели для проверки, например '
+                                                              'openai/gpt-4o-mini',
+ 'requests with a web-UI chat_id (vs direct API) -- compare against Open WebUI analytics': 'Запросы из чатов '
+                                                                                           'WebUI (в отличие '
+                                                                                           'от прямых '
+                                                                                           'API-запросов)',
+ 'Total input tokens (cached + cache-miss); billing still splits cached/miss/output by price': 'Все входные '
+                                                                                               'токены '
+                                                                                               '(кэшированные '
+                                                                                               'и '
+                                                                                               'некэшированные); '
+                                                                                               'стоимость '
+                                                                                               'рассчитывается '
+                                                                                               'по каждому '
+                                                                                               'типу',
+ 'Total input tokens (cached + cache-miss)': 'Все входные токены (кэшированные и некэшированные)',
+ 'webui = sent from the Open WebUI page (chat_id present); api = direct API call': 'WebUI — запрос из чата; '
+                                                                                   'API — прямой вызов',
+ "Cached / (cached + input) of this user's tokens on this model": 'Доля кэшированных входных токенов '
+                                                                  'пользователя в этой модели',
+ 'Cost per bucket by model': 'Стоимость по периодам и моделям',
+ ' only unpriced': ' Только без тарифа',
+ 'No data for the selected span.': 'Нет данных за выбранный период.',
+ 'No users in span': 'Нет пользователей за период',
+ 'loading…': 'Загрузка…',
+ 'No usage in span': 'Нет потребления за период',
+ 'unpriced': 'Без тарифа',
+ 'reprice': 'Пересчитать',
+ 'match': 'Сопоставить',
+ 'rename': 'Переименовать',
+ 'No models in span': 'Нет моделей за период',
+ 'none': 'Нет',
+ 'priced': 'С тарифом',
+ 'no price': 'Нет цены',
+ 'No models recorded yet.': 'Пока нет записей о моделях.',
+ 'No activity recorded yet — send a chat through the filter first.': 'Пока нет активности. Отправьте запрос '
+                                                                     'через фильтр.',
+ 'inherit': 'Наследовать',
+ 'No groups': 'Нет групп',
+ 'No users': 'Нет пользователей',
+ 'admin': 'Администратор',
+ 'cleared': 'Удалено',
+ 'no match': 'Нет совпадения',
+ 'manual': 'Вручную',
+ 'matched ✓': 'Совпадение ✓',
+ 'alias key; empty + save = delete': 'Алиас тарифа; пусто + сохранить = удалить',
+ 'clear': 'Очистить',
+ 'undo': 'Отменить',
+ 'No models match the filter.': 'Нет моделей, подходящих под фильтр.',
+ 'remove': 'Удалить',
+ 'No holidays configured.': 'Праздники не настроены.',
+ 'no trend': 'Нет динамики',
+ 'Today': 'Сегодня',
+ 'credits': 'кредитов',
+ 'no quota set — unlimited': 'Квота не задана — без лимита',
+ 'TOU pricing': 'Тариф по времени',
+ 'time-of-use pricing not enabled': 'Тарифы по времени выключены',
+ "Span-scope usage; Quota% compares span credits against the period quota × multiplier. Click a row to drill into that user's per-model usage.": 'Потребление '
+                                                                                                                                                 'за '
+                                                                                                                                                 'выбранный '
+                                                                                                                                                 'интервал. '
+                                                                                                                                                 'Процент '
+                                                                                                                                                 'квоты '
+                                                                                                                                                 'показывает '
+                                                                                                                                                 'долю '
+                                                                                                                                                 'кредитов '
+                                                                                                                                                 'от '
+                                                                                                                                                 'лимита '
+                                                                                                                                                 'периода. '
+                                                                                                                                                 'Нажмите '
+                                                                                                                                                 'строку '
+                                                                                                                                                 'для '
+                                                                                                                                                 'разбивки '
+                                                                                                                                                 'по '
+                                                                                                                                                 'моделям.',
+ 'Blended $/M = cost per 1M tokens across all usage. The match button resolves the fuzzy pricing target via /pricing/match (the /stats payload does not carry the matched key per model) and shows it inline. <b>unpriced</b> means some recorded requests had no price at write time — after configuring a price, run reprice to backfill the last N days at the current price and clear the tag.': 'Средняя '
+                                                                                                                                                                                                                                                                                                                                                                                                     'цена '
+                                                                                                                                                                                                                                                                                                                                                                                                     '— '
+                                                                                                                                                                                                                                                                                                                                                                                                     'стоимость '
+                                                                                                                                                                                                                                                                                                                                                                                                     '1 '
+                                                                                                                                                                                                                                                                                                                                                                                                     'млн '
+                                                                                                                                                                                                                                                                                                                                                                                                     'токенов '
+                                                                                                                                                                                                                                                                                                                                                                                                     'по '
+                                                                                                                                                                                                                                                                                                                                                                                                     'всему '
+                                                                                                                                                                                                                                                                                                                                                                                                     'потреблению. '
+                                                                                                                                                                                                                                                                                                                                                                                                     '«Сопоставить» '
+                                                                                                                                                                                                                                                                                                                                                                                                     'показывает '
+                                                                                                                                                                                                                                                                                                                                                                                                     'подобранный '
+                                                                                                                                                                                                                                                                                                                                                                                                     'тариф. '
+                                                                                                                                                                                                                                                                                                                                                                                                     'Метка '
+                                                                                                                                                                                                                                                                                                                                                                                                     '<b>без '
+                                                                                                                                                                                                                                                                                                                                                                                                     'тарифа</b> '
+                                                                                                                                                                                                                                                                                                                                                                                                     'означает '
+                                                                                                                                                                                                                                                                                                                                                                                                     'отсутствие '
+                                                                                                                                                                                                                                                                                                                                                                                                     'цены '
+                                                                                                                                                                                                                                                                                                                                                                                                     'при '
+                                                                                                                                                                                                                                                                                                                                                                                                     'записи. '
+                                                                                                                                                                                                                                                                                                                                                                                                     'После '
+                                                                                                                                                                                                                                                                                                                                                                                                     'настройки '
+                                                                                                                                                                                                                                                                                                                                                                                                     'тарифа '
+                                                                                                                                                                                                                                                                                                                                                                                                     'пересчитайте '
+                                                                                                                                                                                                                                                                                                                                                                                                     'нужное '
+                                                                                                                                                                                                                                                                                                                                                                                                     'число '
+                                                                                                                                                                                                                                                                                                                                                                                                     'дней '
+                                                                                                                                                                                                                                                                                                                                                                                                     'по '
+                                                                                                                                                                                                                                                                                                                                                                                                     'текущей '
+                                                                                                                                                                                                                                                                                                                                                                                                     'цене.',
+ 'Every model used on this server (the local pool), with its resolved per-1M-token price — use this to pick a model, independent of the time-span stats above. <b>unpriced</b> means no price matched; it meters $0 until the admin configures one.': 'Все '
+                                                                                                                                                                                                                                                      'использованные '
+                                                                                                                                                                                                                                                      'на '
+                                                                                                                                                                                                                                                      'сервере '
+                                                                                                                                                                                                                                                      'модели '
+                                                                                                                                                                                                                                                      'и '
+                                                                                                                                                                                                                                                      'подобранные '
+                                                                                                                                                                                                                                                      'тарифы '
+                                                                                                                                                                                                                                                      'за '
+                                                                                                                                                                                                                                                      '1 '
+                                                                                                                                                                                                                                                      'млн '
+                                                                                                                                                                                                                                                      'токенов. '
+                                                                                                                                                                                                                                                      'Список '
+                                                                                                                                                                                                                                                      'не '
+                                                                                                                                                                                                                                                      'зависит '
+                                                                                                                                                                                                                                                      'от '
+                                                                                                                                                                                                                                                      'периода '
+                                                                                                                                                                                                                                                      'статистики. '
+                                                                                                                                                                                                                                                      'Метка '
+                                                                                                                                                                                                                                                      '<b>без '
+                                                                                                                                                                                                                                                      'тарифа</b> '
+                                                                                                                                                                                                                                                      'означает, '
+                                                                                                                                                                                                                                                      'что '
+                                                                                                                                                                                                                                                      'стоимость '
+                                                                                                                                                                                                                                                      'равна '
+                                                                                                                                                                                                                                                      '$0 '
+                                                                                                                                                                                                                                                      'до '
+                                                                                                                                                                                                                                                      'настройки '
+                                                                                                                                                                                                                                                      'цены.',
+ 'Newest first, max 200 rows. Manual refresh only — nothing polls.': 'Последние 200 записей в обратном '
+                                                                     'хронологическом порядке. Обновляется '
+                                                                     'вручную.',
+ 'Credits are derived from real cost (USD); 1000 credits = $1 by default. Effective quota = resolved quota (user &gt; max group &gt; default) × time multiplier.': 'Кредиты '
+                                                                                                                                                                   'рассчитываются '
+                                                                                                                                                                   'по '
+                                                                                                                                                                   'стоимости '
+                                                                                                                                                                   'в '
+                                                                                                                                                                   'USD. '
+                                                                                                                                                                   'По '
+                                                                                                                                                                   'умолчанию '
+                                                                                                                                                                   '1 '
+                                                                                                                                                                   '000 '
+                                                                                                                                                                   'кредитов '
+                                                                                                                                                                   '= '
+                                                                                                                                                                   '$1. '
+                                                                                                                                                                   'Приоритет '
+                                                                                                                                                                   'квоты: '
+                                                                                                                                                                   'пользователь, '
+                                                                                                                                                                   'наибольшая '
+                                                                                                                                                                   'квота '
+                                                                                                                                                                   'группы, '
+                                                                                                                                                                   'общая '
+                                                                                                                                                                   'квота.',
+ 'The timezone used for ledger day boundaries (daily/monthly quota periods) and as the fallback for TOU windows (TOU has its own optional timezone below). Defaults to Asia/Shanghai; set to empty to use the server TZ. The old night/weekend quota multipliers were removed in v0.4.0 — use TOU pricing for time-of-day economics.': 'Часовой '
+                                                                                                                                                                                                                                                                                                                                       'пояс '
+                                                                                                                                                                                                                                                                                                                                       'определяет '
+                                                                                                                                                                                                                                                                                                                                       'границы '
+                                                                                                                                                                                                                                                                                                                                       'суток '
+                                                                                                                                                                                                                                                                                                                                       'и '
+                                                                                                                                                                                                                                                                                                                                       'периодов '
+                                                                                                                                                                                                                                                                                                                                       'квот, '
+                                                                                                                                                                                                                                                                                                                                       'а '
+                                                                                                                                                                                                                                                                                                                                       'также '
+                                                                                                                                                                                                                                                                                                                                       'используется '
+                                                                                                                                                                                                                                                                                                                                       'для '
+                                                                                                                                                                                                                                                                                                                                       'тарифов '
+                                                                                                                                                                                                                                                                                                                                       'по '
+                                                                                                                                                                                                                                                                                                                                       'времени. '
+                                                                                                                                                                                                                                                                                                                                       'По '
+                                                                                                                                                                                                                                                                                                                                       'умолчанию '
+                                                                                                                                                                                                                                                                                                                                       'Asia/Shanghai; '
+                                                                                                                                                                                                                                                                                                                                       'пустое '
+                                                                                                                                                                                                                                                                                                                                       'поле '
+                                                                                                                                                                                                                                                                                                                                       '— '
+                                                                                                                                                                                                                                                                                                                                       'часовой '
+                                                                                                                                                                                                                                                                                                                                       'пояс '
+                                                                                                                                                                                                                                                                                                                                       'сервера.',
+ 'Supports LiteLLM model_prices_and_context_window.json (per-token converted to per-1M) and models.dev format. <b>Multiple sources</b>: one URL per line (or a JSON list) — they merge in order and the FIRST source wins when the same model id appears in several. Match order: override → exact → date-stripped → path suffix → segment → contains.': 'Поддерживаются '
+                                                                                                                                                                                                                                                                                                                                                         'форматы '
+                                                                                                                                                                                                                                                                                                                                                         'LiteLLM '
+                                                                                                                                                                                                                                                                                                                                                         'и '
+                                                                                                                                                                                                                                                                                                                                                         'models.dev. '
+                                                                                                                                                                                                                                                                                                                                                         '<b>Несколько '
+                                                                                                                                                                                                                                                                                                                                                         'источников:</b> '
+                                                                                                                                                                                                                                                                                                                                                         'один '
+                                                                                                                                                                                                                                                                                                                                                         'URL '
+                                                                                                                                                                                                                                                                                                                                                         'на '
+                                                                                                                                                                                                                                                                                                                                                         'строку '
+                                                                                                                                                                                                                                                                                                                                                         'или '
+                                                                                                                                                                                                                                                                                                                                                         'список '
+                                                                                                                                                                                                                                                                                                                                                         'JSON. '
+                                                                                                                                                                                                                                                                                                                                                         'При '
+                                                                                                                                                                                                                                                                                                                                                         'одинаковом '
+                                                                                                                                                                                                                                                                                                                                                         'ID '
+                                                                                                                                                                                                                                                                                                                                                         'модели '
+                                                                                                                                                                                                                                                                                                                                                         'приоритет '
+                                                                                                                                                                                                                                                                                                                                                         'у '
+                                                                                                                                                                                                                                                                                                                                                         'первого '
+                                                                                                                                                                                                                                                                                                                                                         'источника. '
+                                                                                                                                                                                                                                                                                                                                                         'Порядок '
+                                                                                                                                                                                                                                                                                                                                                         'сопоставления: '
+                                                                                                                                                                                                                                                                                                                                                         'переопределение, '
+                                                                                                                                                                                                                                                                                                                                                         'точный '
+                                                                                                                                                                                                                                                                                                                                                         'ID, '
+                                                                                                                                                                                                                                                                                                                                                         'без '
+                                                                                                                                                                                                                                                                                                                                                         'даты, '
+                                                                                                                                                                                                                                                                                                                                                         'суффикс, '
+                                                                                                                                                                                                                                                                                                                                                         'сегмент, '
+                                                                                                                                                                                                                                                                                                                                                         'вхождение.',
+ 'Model aliases (upstream alias → real model name, JSON; e.g. {"prx.gemini-flash":"gemini-3.7-flash"} — merges the alias into the real model\'s stats/pricing. This is a naming map for stats: it does <b>not</b> set prices (use the Pricing editor\'s direct prices / alias for that). Saving writes the whole map — empty an entry and save to delete it.)': 'Алиасы '
+                                                                                                                                                                                                                                                                                                                                                                'моделей '
+                                                                                                                                                                                                                                                                                                                                                                '(внешний '
+                                                                                                                                                                                                                                                                                                                                                                'алиас '
+                                                                                                                                                                                                                                                                                                                                                                '→ '
+                                                                                                                                                                                                                                                                                                                                                                'реальное '
+                                                                                                                                                                                                                                                                                                                                                                'имя '
+                                                                                                                                                                                                                                                                                                                                                                'модели, '
+                                                                                                                                                                                                                                                                                                                                                                'JSON). '
+                                                                                                                                                                                                                                                                                                                                                                'Например '
+                                                                                                                                                                                                                                                                                                                                                                '{"prx.gemini-flash":"gemini-3.7-flash"}. '
+                                                                                                                                                                                                                                                                                                                                                                'Объединяет '
+                                                                                                                                                                                                                                                                                                                                                                'статистику '
+                                                                                                                                                                                                                                                                                                                                                                'и '
+                                                                                                                                                                                                                                                                                                                                                                'сопоставление '
+                                                                                                                                                                                                                                                                                                                                                                'тарифов '
+                                                                                                                                                                                                                                                                                                                                                                'по '
+                                                                                                                                                                                                                                                                                                                                                                'имени. '
+                                                                                                                                                                                                                                                                                                                                                                'Цены '
+                                                                                                                                                                                                                                                                                                                                                                'задаются '
+                                                                                                                                                                                                                                                                                                                                                                'в '
+                                                                                                                                                                                                                                                                                                                                                                'редакторе '
+                                                                                                                                                                                                                                                                                                                                                                'тарифов. '
+                                                                                                                                                                                                                                                                                                                                                                'При '
+                                                                                                                                                                                                                                                                                                                                                                'сохранении '
+                                                                                                                                                                                                                                                                                                                                                                'карта '
+                                                                                                                                                                                                                                                                                                                                                                'заменяется '
+                                                                                                                                                                                                                                                                                                                                                                'целиком.',
+ 'A user in several groups gets the max of those group quotas. A user-level quota overrides groups entirely.': 'Если '
+                                                                                                               'сотрудник '
+                                                                                                               'состоит '
+                                                                                                               'в '
+                                                                                                               'нескольких '
+                                                                                                               'группах, '
+                                                                                                               'применяется '
+                                                                                                               'наибольшая '
+                                                                                                               'групповая '
+                                                                                                               'квота. '
+                                                                                                               'Персональная '
+                                                                                                               'квота '
+                                                                                                               'имеет '
+                                                                                                               'приоритет.',
+ 'Leave empty to inherit from groups / default. Used column is the current stats span.': 'Оставьте поле '
+                                                                                         'пустым для '
+                                                                                         'наследования '
+                                                                                         'групповой или '
+                                                                                         'общей квоты. '
+                                                                                         'Использовано — '
+                                                                                         'расход за '
+                                                                                         'выбранный '
+                                                                                         'интервал.',
+ "Lists models actually seen in usage (the real upstream model ids) — not the upstream price table, not Open WebUI's model registry (aliases/stale entries nobody calls). Each row shows whether the model currently resolves to a price and how (exact / suffix / segment / contains / override / alias). Two ways to fix a <b>no match</b> row: <b>direct prices</b> (per 1M), or an <b>alias</b> to an existing upstream key with a <b>multiplier</b> (e.g. <code>k3-256k → alias azure_ai/fw-kimi-k3 × 0.5</code>; the alias target must exist in the upstream table — use Test match to check). Overrides are saved into <code>pricing.overrides</code> and survive upstream refreshes.": 'Перечень '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               'реально '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               'использованных '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               'моделей. '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               'Для '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               'каждой '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               'показан '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               'способ '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               'сопоставления '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               'тарифа. '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               'При '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               'отсутствии '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               'совпадения '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               'задайте '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               '<b>собственную '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               'цену</b> '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               'за '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               '1 '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               'млн '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               'токенов '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               'либо '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               '<b>алиас</b> '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               'существующего '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               'тарифа '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               'с '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               'коэффициентом. '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               'Переопределения '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               'хранятся '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               'в '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               '<code>pricing.overrides</code> '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               'и '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               'сохраняются '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               'при '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               'обновлении '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               'источников.',
+ 'Windows use JS-style day numbers (0 = Sunday). Holidays force the whole day to the cheapest tier. Providers key on the first path segment of a model id; model overrides key on the exact id.': 'Нумерация '
+                                                                                                                                                                                                  'дней '
+                                                                                                                                                                                                  'JavaScript: '
+                                                                                                                                                                                                  '0 '
+                                                                                                                                                                                                  '— '
+                                                                                                                                                                                                  'воскресенье. '
+                                                                                                                                                                                                  'В '
+                                                                                                                                                                                                  'праздники '
+                                                                                                                                                                                                  'действует '
+                                                                                                                                                                                                  'самый '
+                                                                                                                                                                                                  'дешёвый '
+                                                                                                                                                                                                  'тариф. '
+                                                                                                                                                                                                  'Провайдер '
+                                                                                                                                                                                                  'определяется '
+                                                                                                                                                                                                  'по '
+                                                                                                                                                                                                  'первому '
+                                                                                                                                                                                                  'сегменту '
+                                                                                                                                                                                                  'ID '
+                                                                                                                                                                                                  'модели; '
+                                                                                                                                                                                                  'переопределение '
+                                                                                                                                                                                                  'модели '
+                                                                                                                                                                                                  '— '
+                                                                                                                                                                                                  'по '
+                                                                                                                                                                                                  'её '
+                                                                                                                                                                                                  'точному '
+                                                                                                                                                                                                  'ID.',
+ 'booting…': 'Загрузка…',
+ 'JS error: ': 'Ошибка JavaScript:',
+ 'Async error: ': 'Асинхронная ошибка:',
+ 'config unavailable': 'Настройки недоступны',
+ 'Load failed: ': 'Ошибка загрузки:',
+ 'no pricing yet': 'Тарифы ещё не загружены',
+ 'self-service view': 'Личный кабинет',
+ 'non-admin: your own usage only': 'Доступна только собственная статистика',
+ 'Set both custom dates': 'Укажите обе даты',
+ 'Stats load failed: ': 'Не удалось загрузить статистику:',
+ 'Reprice done: +$': 'Пересчёт завершён: +$',
+ 'Reprice failed: ': 'Ошибка пересчёта:',
+ 'Rename failed: ': 'Ошибка переименования:',
+ 'Recent load failed: ': 'Ошибка загрузки активности:',
+ 'Fallback pricing is not valid JSON': 'Неверный JSON резервных тарифов',
+ 'Config saved': 'Настройки сохранены',
+ 'Model aliases is not a JSON object': 'Алиасы моделей должны быть объектом JSON',
+ 'Save failed: ': 'Ошибка сохранения:',
+ 'Refresh failed: ': 'Ошибка обновления:',
+ 'match error: ': 'Ошибка сопоставления:',
+ 'match error': 'Ошибка сопоставления',
+ 'Upstream pricing table not fetched yet - matches may be empty': 'Таблица тарифов ещё не загружена; '
+                                                                  'совпадения могут отсутствовать',
+ 'Models load failed: ': 'Ошибка загрузки моделей:',
+ 'Enter a year and a country code': 'Укажите год и код страны',
+ 'No new holidays in the list': 'Новых праздников нет',
+ 'Holiday fetch failed: ': 'Не удалось загрузить праздники:',
+ 'Daily': 'Дневная',
+ 'Weekly': 'Недельная',
+ 'Monthly': 'Месячная',
+ 'Cache rate': 'Доля кэша',
+ 'Unpriced': 'Без тарифа',
+ 'day': 'день',
+ 'week': 'неделю',
+ 'month': 'месяц',
+ ' quota — credits remaining': ' квота — остаток кредитов',
+ ' credits': ' кредитов',
+ '${fmt(remain,0)} left · ${fmt(used,0)} used this ${periodNoun} (${fmt(100-remPct,1)}% spent)': 'Осталось '
+                                                                                                 '${fmt(remain,0)} '
+                                                                                                 '· '
+                                                                                                 'использовано '
+                                                                                                 'за '
+                                                                                                 '${periodNoun}: '
+                                                                                                 '${fmt(used,0)} '
+                                                                                                 '(${fmt(100-remPct,1)}%)',
+ 'today': 'сегодня',
+ 'cached ${fmt(tk.cached||0,0)} / in ${fmt(ci,0)}': 'кэш ${fmt(tk.cached||0,0)} / вход ${fmt(ci,0)}',
+ 'of ${fmt(k.requests||0,0)} req': 'из ${fmt(k.requests||0,0)} запросов',
+ ' models · ': ' моделей · ',
+ 'updated ': 'Обновлено: ',
+ ' models': ' моделей',
+ '→ no match': '→ нет совпадения',
+ ' repricing…': ' Пересчёт…',
+ ' error: ': ' Ошибка: ',
+ ' failed: ': ' Не удалось: ',
+ 'provider name': 'имя провайдера',
+ 'exact model id': 'точный ID модели',
+ ' enabled': ' включено',
+ 'Added ': 'Добавлено: ',
+ ' holidays': ' праздников',
+ 'default policy': 'Политика по умолчанию',
+ 'model ': 'модели ',
+ 'ALL unpriced models': 'всех моделей без тарифа',
+ ' via ': ' через ',
+ 'Pricing ': 'Тарифы: ',
+ ' entries': ' записей',
+ ' · recent: ': ' · новые записи: ',
+ ' across ${r.buckets_repriced} buckets': ' за ${r.buckets_repriced} интервалов',
+ 'matched via': 'сопоставлено через',
+ 'no match (fallback pricing applies if configured)': 'нет совпадения (применяется резервный тариф, если '
+                                                      'настроен)',
+ ' → input ': ' → вход ',
+ ' · cached ': ' · кэш ',
+ ' · cache_write ': ' · запись в кэш ',
+ ' · output ': ' · выход ',
+ ' · per_image ': ' · изображение ',
+ 'Reprice ${scope} for the last ${days} days at the CURRENT price?\\n\\nThis rewrites ledger cost_usd AND recent-activity entries recorded while the model had no price, and clears the unpriced tag in both. TOU is applied at the current rate (exact when TOU is off).': 'Пересчитать '
+                                                                                                                                                                                                                                                                            '${scope} '
+                                                                                                                                                                                                                                                                            'за '
+                                                                                                                                                                                                                                                                            'последние '
+                                                                                                                                                                                                                                                                            '${days} '
+                                                                                                                                                                                                                                                                            'дн. '
+                                                                                                                                                                                                                                                                            'по '
+                                                                                                                                                                                                                                                                            'ТЕКУЩЕМУ '
+                                                                                                                                                                                                                                                                            'тарифу?\\n\\nБудут '
+                                                                                                                                                                                                                                                                            'обновлены '
+                                                                                                                                                                                                                                                                            'стоимость '
+                                                                                                                                                                                                                                                                            'в '
+                                                                                                                                                                                                                                                                            'журнале '
+                                                                                                                                                                                                                                                                            'и '
+                                                                                                                                                                                                                                                                            'записи '
+                                                                                                                                                                                                                                                                            'активности '
+                                                                                                                                                                                                                                                                            'без '
+                                                                                                                                                                                                                                                                            'тарифа. '
+                                                                                                                                                                                                                                                                            'Метка '
+                                                                                                                                                                                                                                                                            'отсутствия '
+                                                                                                                                                                                                                                                                            'тарифа '
+                                                                                                                                                                                                                                                                            'будет '
+                                                                                                                                                                                                                                                                            'снята. '
+                                                                                                                                                                                                                                                                            'Применяется '
+                                                                                                                                                                                                                                                                            'текущий '
+                                                                                                                                                                                                                                                                            'коэффициент '
+                                                                                                                                                                                                                                                                            'тарифа '
+                                                                                                                                                                                                                                                                            'по '
+                                                                                                                                                                                                                                                                            'времени.',
+ 'Rename/merge ALL stored rows named "${src}" into which model?\\n\\nEnter the real model name (e.g. gemini-3.7-flash):': 'С '
+                                                                                                                          'какой '
+                                                                                                                          'моделью '
+                                                                                                                          'объединить '
+                                                                                                                          'ВСЕ '
+                                                                                                                          'записи '
+                                                                                                                          '«${src}»?\\n\\nВведите '
+                                                                                                                          'реальное '
+                                                                                                                          'имя '
+                                                                                                                          'модели '
+                                                                                                                          '(например '
+                                                                                                                          'gemini-3.7-flash):',
+ 'This is a REPAIR tool (not a pricing setting). Merge every ledger bucket and recent-activity entry named "${src}" into "${dst}"?\\n\\nRequests/tokens/cost are summed into "${dst}" (all history, every user); "${src}" disappears from the tables. If the merged rows were unpriced, you will be asked to reprice "${dst}" next to backfill their cost.': 'Объединить '
+                                                                                                                                                                                                                                                                                                                                                             'все '
+                                                                                                                                                                                                                                                                                                                                                             'данные '
+                                                                                                                                                                                                                                                                                                                                                             'журнала '
+                                                                                                                                                                                                                                                                                                                                                             'и '
+                                                                                                                                                                                                                                                                                                                                                             'активности '
+                                                                                                                                                                                                                                                                                                                                                             'модели '
+                                                                                                                                                                                                                                                                                                                                                             '«${src}» '
+                                                                                                                                                                                                                                                                                                                                                             'с '
+                                                                                                                                                                                                                                                                                                                                                             '«${dst}»?\\n\\nЗапросы, '
+                                                                                                                                                                                                                                                                                                                                                             'токены '
+                                                                                                                                                                                                                                                                                                                                                             'и '
+                                                                                                                                                                                                                                                                                                                                                             'стоимость '
+                                                                                                                                                                                                                                                                                                                                                             'суммируются '
+                                                                                                                                                                                                                                                                                                                                                             'для '
+                                                                                                                                                                                                                                                                                                                                                             'всех '
+                                                                                                                                                                                                                                                                                                                                                             'пользователей '
+                                                                                                                                                                                                                                                                                                                                                             'за '
+                                                                                                                                                                                                                                                                                                                                                             'весь '
+                                                                                                                                                                                                                                                                                                                                                             'период. '
+                                                                                                                                                                                                                                                                                                                                                             '«${src}» '
+                                                                                                                                                                                                                                                                                                                                                             'исчезнет '
+                                                                                                                                                                                                                                                                                                                                                             'из '
+                                                                                                                                                                                                                                                                                                                                                             'таблиц. '
+                                                                                                                                                                                                                                                                                                                                                             'Записи '
+                                                                                                                                                                                                                                                                                                                                                             'без '
+                                                                                                                                                                                                                                                                                                                                                             'тарифа '
+                                                                                                                                                                                                                                                                                                                                                             'можно '
+                                                                                                                                                                                                                                                                                                                                                             'пересчитать '
+                                                                                                                                                                                                                                                                                                                                                             'следующим '
+                                                                                                                                                                                                                                                                                                                                                             'шагом.',
+ 'Renamed ${src} → ${dst}: ${r.buckets_merged} day buckets, ${r.hour_buckets_merged} hour buckets, ${r.recent_renamed} recent entries': 'Переименовано '
+                                                                                                                                        '${src} '
+                                                                                                                                        '→ '
+                                                                                                                                        '${dst}: '
+                                                                                                                                        'дневных '
+                                                                                                                                        'интервалов '
+                                                                                                                                        '— '
+                                                                                                                                        '${r.buckets_merged}, '
+                                                                                                                                        'часовых '
+                                                                                                                                        '— '
+                                                                                                                                        '${r.hour_buckets_merged}, '
+                                                                                                                                        'записей '
+                                                                                                                                        'активности '
+                                                                                                                                        '— '
+                                                                                                                                        '${r.recent_renamed}',
+ 'No TOU policy matched': 'Нет подходящей политики тарифов',
+ 'Model match: ': 'Модель: ',
+ 'Provider: ': 'Провайдер: ',
+ 'Every day': 'Ежедневно',
+ 'Other times': 'Остальное время',
+ 'Holidays use the lowest tier': 'В праздники действует льготный тариф',
+ ' days)': ' дн.)',
+ 'Not active for this model': 'Не применяется к этой модели',
+ 'Current ': 'Текущий ',
+ 'Current model: ': 'Текущая модель: ',
+ '(no record)': '(нет записи)',
+ 'Language': 'Язык'}
+
+QK_LABELS_RU = {
+    "user": "Пользователь", "group": "Группа", "default": "По умолчанию",
+    "none": "Без лимита", "peak": "Пиковый", "offpeak": "Льготный",
+    "normal": "Обычный", "off": "Выключено", "matched": "Совпадение",
+    "exact": "Точное", "suffix": "Суффикс", "segment": "Сегмент",
+    "contains": "Вхождение", "override": "Переопределение", "alias": "Алиас",
+}
+
+QK_MESSAGE = re.compile(r"\[\[qk:(.*?):qk\]\]", re.DOTALL)
+
+
+def qk_language(request):
+    selected = request.query_params.get("lang") or request.cookies.get("qk_language")
+    if selected in ("en", "ru"):
+        return selected
+    return "ru" if request.headers.get("accept-language", "").lower().startswith("ru") else "en"
+
+
+def qk_build_page(api_prefix: str, language: str = "en") -> str:
+    if language not in ("en", "ru"):
+        language = "en"
+    strings = QK_RU if language == "ru" else {}
+    page = QK_MESSAGE.sub(lambda match: strings.get(match.group(1), match.group(1)), QK_PAGE)
+    labels = QK_LABELS_RU if language == "ru" else {}
+    dow = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"] if language == "ru" else ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]
+    dlab = ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"] if language == "ru" else ["Mo","Tu","We","Th","Fr","Sa","Su"]
+    return (page.replace("__QK_API_PREFIX__", api_prefix)
+                .replace("__QK_LANG__", language)
+                .replace("__QK_EN_SELECTED__", 'aria-current="page"' if language == "en" else "")
+                .replace("__QK_RU_SELECTED__", 'aria-current="page"' if language == "ru" else "")
+                .replace("__QK_LABELS__", json.dumps(labels, ensure_ascii=False))
+                .replace("__QK_DOW__", json.dumps(dow, ensure_ascii=False))
+                .replace("__QK_DLAB__", json.dumps(dlab, ensure_ascii=False)))
+
 
 
 def _mount_guard(app, page_path: str, api_prefix: str) -> int:
@@ -3568,7 +4221,11 @@ def _mount_guard(app, page_path: str, api_prefix: str) -> int:
     async def _qk_page(request: Request):
         # no-store: a cached page keeps the OLD JS after a plugin update
         # (stale all-or-nothing loader = blank page again)
-        return HTMLResponse(qk_build_page(api_prefix), headers={"Cache-Control": "no-store"})
+        language = qk_language(request)
+        response = HTMLResponse(qk_build_page(api_prefix, language), headers={"Cache-Control": "no-store"})
+        if request.query_params.get("lang") in ("en", "ru"):
+            response.set_cookie("qk_language", language, max_age=31536000, path=page_path, samesite="lax")
+        return response
 
     router.include_router(qk_router, prefix=api_prefix)
 
